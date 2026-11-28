@@ -1,3 +1,6 @@
 preview/
 .DS_Store
 explore/
+tools/
+README.md
+fonts/*.ttf
