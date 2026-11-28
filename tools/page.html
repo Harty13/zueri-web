@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Züri · chunnt bald</title>
+<meta name="description" content="Günstigs Esse, Lernplätz, Live-Trams und was hüt lauft. Alles i eire App. Gmacht z Züri.">
+<meta name="theme-color" content="#16205A">
+<meta property="og:title" content="Züri · chunnt bald">
+<meta property="og:description" content="Günstigs Esse, Lernplätz, Live-Trams und was hüt lauft. Alles i eire App.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/BricolageGrotesque-Poster.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Poster;src:url(fonts/BricolageGrotesque-Poster.ttf) format("truetype");font-display:swap}
+@font-face{font-family:UI;font-weight:600;src:url(fonts/BricolageGrotesque-UI-SemiBold.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Mono;font-weight:600;src:url(fonts/GeistMono-SemiBold.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Doto;font-weight:900;src:url(fonts/Doto-Black.ttf) format("truetype");font-display:swap}
+:root{--ink:#F6F2E8;--soft:#F6F2E8B3;--hot:#FFE11A;--top:#16205A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{min-height:100svh;background:var(--top);color:var(--ink);font-family:UI,system-ui,sans-serif;font-weight:600;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .6s}
+main{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;
+  padding:max(28px,env(safe-area-inset-top)) clamp(20px,6vw,72px) 0}
+.mark{display:block;width:clamp(92px,12vw,132px);height:auto}
+.mark path{stroke:var(--ink)}.mark .eyes{fill:var(--ink);stroke:none}
+.hero{margin-top:clamp(36px,8vh,110px)}
+h1{font-family:Poster,UI,sans-serif;font-weight:400;font-size:clamp(76px,11.5vw,176px);line-height:.86;letter-spacing:-.015em}
+h1 .dot{color:var(--hot)}
+.lead{margin-top:clamp(18px,3vh,30px);font-size:clamp(18px,2vw,24px);line-height:1.3;max-width:30ch;color:var(--ink)}
+.now{margin-top:clamp(18px,3vh,28px);display:flex;align-items:center;gap:12px;font:600 12px/1 Mono,ui-monospace,monospace;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.now b{font:900 26px/1 Doto,Mono,monospace;letter-spacing:.02em;color:var(--hot)}
+.now i{display:inline-block;flex:none;font-style:normal;width:8px;height:8px;border-radius:50%;background:#1BD8A6;box-shadow:0 0 0 4px #1BD8A633}
+.city{position:fixed;left:0;right:0;bottom:0;height:clamp(230px,44svh,500px);z-index:1}
+@media (max-width:520px){.city{height:clamp(230px,40svh,340px)}h1{font-size:32vw}.lead{font-size:19px}}
+.city svg{width:100%;height:100%;display:block}
+footer{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;
+  padding:0 clamp(20px,6vw,72px) max(14px,env(safe-area-inset-bottom));
+  font:600 10.5px/1.4 Mono,ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid currentColor}
+@media (max-width:520px){footer .tag{display:none}}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <svg class="mark" viewBox="0 -4 236 116" role="img" aria-label="züri">
+    <path d="M14 46H58L14 98H58M86 46V72A24 24 0 0 0 134 72V46M162 98V70A24 24 0 0 1 186 46H192M216 46V98" fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="eyes" d="M105 15A11 11 0 1 1 83 15A11 11 0 1 1 105 15ZM137 15A11 11 0 1 1 115 15A11 11 0 1 1 137 15Z"/>
+    <circle cx="216" cy="15" r="9" fill="#FF5B14"/>
+    <circle cx="216" cy="15" r="13.5" fill="none" stroke="#FF5B14" stroke-width="2.5" stroke-dasharray="3.2 3.9"/>
+  </svg>
+  <section class="hero">
+    <h1>Chunnt bald<span class="dot">.</span></h1>
+    <p class="lead">Günstigs Esse, Lernplätz, Live-Trams und was hüt lauft. Alles i eire App.</p>
+    <p class="now" aria-live="off"><i></i><span>Züri</span><b id="time">--:--</b><span id="liecht"></span></p>
+  </section>
+</main>
+<div class="city"><!--SKYLINE--></div>
+<footer>
+  <span class="tag">Gmacht z Züri · Beta lauft</span>
+  <span><a href="https://harty13.github.io/zueri-privacy/">Datenschutz</a> · © OpenStreetMap, swisstopo</span>
+</footer>
+<script>
+const D = /*DATA*/;
+// Sunrise and sunset in Zürich local time, mid-month (hours), for the light of the moment.
+const RISE = [8.1,7.6,6.8,6.8,6.0,5.5,5.7,6.3,7.0,7.7,7.5,8.1], SET = [17.0,17.7,18.4,20.1,20.8,21.4,21.3,20.6,19.6,18.6,17.0,16.6];
+const zh = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("de-CH",{timeZone:"Europe/Zurich",hour12:false,
+    month:"numeric",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {m:+p.month-1, h:+p.hour%24, min:+p.minute};
+};
+const NAMES = {morge:"Morge", tag:"Tag", abig:"Abig", nacht:"Nacht"};
+const lightAt = ({m,h,min}) => {
+  const t = h + min/60, r = RISE[m], s = SET[m];
+  if (t >= r - .5 && t < r + 1.5) return "morge";
+  if (t >= r + 1.5 && t < s - 1) return "tag";
+  if (t >= s - 1 && t < s + .75) return "abig";
+  return "nacht";
+};
+const svg = document.getElementById("sky");
+const ns = "http://www.w3.org/2000/svg";
+// The sky's bands, drawn behind the city in the master's own coordinates (waterline y 292).
+const bands = document.createElementNS(ns,"g");
+svg.insertBefore(bands, svg.firstChild);
+let current = "";
+function paint(l) {
+  if (l === current) return; current = l;
+  const slots = D.slots[l];
+  svg.querySelectorAll("[data-slot]").forEach(el => {
+    const c = slots[el.dataset.slot];
+    if (!c || c === "none") el.style.display = "none"; else { el.style.display = ""; el.setAttribute("fill", c); }
+  });
+  bands.replaceChildren(...D.sky[l].map(([hex,from,to], i) => {
+    const r = document.createElementNS(ns,"rect");
+    r.setAttribute("x",-2000); r.setAttribute("width",4820);
+    r.setAttribute("y", i === 0 ? -4000 : from); r.setAttribute("height", (i === 0 ? to + 4000 : to - from) + .5);
+    r.setAttribute("fill", hex); return r;
+  }));
+  const top = D.sky[l][0][0], light = l === "tag" || l === "morge";
+  const root = document.documentElement.style;
+  root.setProperty("--top", top);
+  root.setProperty("--ink", light ? "#0E0E14" : "#F6F2E8");
+  root.setProperty("--soft", light ? "#0E0E14B3" : "#F6F2E8B3");
+  root.setProperty("--hot", light ? "#FF5B14" : "#FFE11A");
+  document.querySelector('meta[name="theme-color"]').content = top;
+  document.getElementById("liecht").textContent = NAMES[l];
+}
+// St. Peter's hands are drawn at about 10:08; turn them to Zürich's time.
+const PIVOT = [233.6, 230.55], HOUR0 = 303.5, MIN0 = 47.7;
+const Q = new URLSearchParams(location.search).get("liecht");
+const override = Q && D.slots[Q] ? Q : null;
+function tick() {
+  const t = zh();
+  paint(override || lightAt(t));
+  document.getElementById("time").textContent = String(t.h).padStart(2,"0") + ":" + String(t.min).padStart(2,"0");
+  const ha = (t.h % 12) * 30 + t.min * .5, ma = t.min * 6;
+  document.getElementById("st-peter-hour")?.setAttribute("transform", `rotate(${ha - HOUR0} ${PIVOT[0]} ${PIVOT[1]})`);
+  document.getElementById("st-peter-minute")?.setAttribute("transform", `rotate(${ma - MIN0} ${PIVOT[0]} ${PIVOT[1]})`);
+}
+tick(); setInterval(tick, 15000);
+</script>
+</body>
+</html>
