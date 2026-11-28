@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Züri · chunnt bald</title>
-<meta name="description" content="Trams live, was hüt lauft, günstigs Esse und Lernplätz. Alles für Züri, i eire App.">
+<meta name="description" content="D Züri-App chunnt bald.">
 <meta name="theme-color" content="#16205A">
 <meta property="og:title" content="Züri · chunnt bald">
-<meta property="og:description" content="Trams live, was hüt lauft, günstigs Esse und Lernplätz. Alles für Züri, i eire App.">
+<meta property="og:description" content="D Züri-App chunnt bald.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/BricolageGrotesque-Poster.woff" as="font" type="font/woff" crossorigin>
 <style>
 @font-face{font-family:Poster;src:url(fonts/BricolageGrotesque-Poster.woff) format("woff");font-display:swap}
 @font-face{font-family:UI;font-weight:600;src:url(fonts/BricolageGrotesque-UI-SemiBold.woff) format("woff");font-display:swap}
 @font-face{font-family:Mono;font-weight:600;src:url(fonts/GeistMono-SemiBold.woff) format("woff");font-display:swap}
-@font-face{font-family:Doto;font-weight:900;src:url(fonts/Doto-Black.woff) format("woff");font-display:swap}
 :root{--ink:#F6F2E8;--soft:#F6F2E8B3;--foot:#F6F2E8B3;--hot:#FFE11A;--water:#0B1029;--g:clamp(20px,5.5vw,80px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden}
@@ -34,29 +33,24 @@ main{position:relative;z-index:3;width:max-content;max-width:100%;padding:max(26
 h1{margin-top:clamp(22px,4.5vh,64px);font-family:Poster,UI,sans-serif;font-weight:400;font-size:clamp(92px,10.5vw,190px);
   line-height:.84;letter-spacing:-.012em;white-space:nowrap}
 h1 span{color:var(--hot)}
-.lead{margin-top:clamp(14px,2.4vh,26px);font-size:clamp(17px,1.5vw,23px);line-height:1.32;max-width:30ch;text-wrap:pretty}
-.now{margin-top:clamp(14px,2.2vh,22px);display:flex;align-items:center;gap:10px;font:600 11.5px/1 Mono,ui-monospace,monospace;
-  letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.now b{font:900 24px/1 Doto,Mono,monospace;color:var(--ink);letter-spacing:.02em}
-.now i{flex:none;width:7px;height:7px;border-radius:50%;background:#1BD8A6;box-shadow:0 0 0 4px #1BD8A633}
 #pano{position:fixed;left:0;right:0;bottom:0;z-index:2;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #pano.drag{cursor:grabbing}
 #ring{display:block;position:absolute;left:0;top:0;will-change:transform;overflow:visible}
 #water{position:absolute;left:0;right:0;bottom:0;background:var(--water)}
-#labels{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
-#labels span{position:absolute;transform:translateX(-50%);font:600 10px/1 Mono,ui-monospace,monospace;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--foot);white-space:nowrap;opacity:0}
-#labels span::before{content:"";position:absolute;left:50%;top:-8px;width:1px;height:5px;background:currentColor}
 footer{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
   padding:0 var(--g) max(14px,env(safe-area-inset-bottom));font:600 10px/1.5 Mono,ui-monospace,monospace;letter-spacing:.08em;
   text-transform:uppercase;color:var(--foot);pointer-events:none}
 footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid currentColor;pointer-events:auto}
-@media (max-width:600px){h1{font-size:22vw}.lead{font-size:17px;max-width:24ch}.hint{display:none}}
-@media (max-height:700px) and (max-width:600px){h1{margin-top:18px}.now{display:none}}
+/* Quiet arrival: the sky is there at once, the city and the type come up softly. */
+.js main,.js #pano,.js #stars{transition:opacity 2.4s cubic-bezier(.4,0,.2,1)}
+.js:not(.in) main,.js:not(.in) #pano,.js:not(.in) #stars{opacity:0}
+.js main{transition-delay:.5s}
+@media (max-width:600px){h1{font-size:22vw}}
+@media (max-height:700px) and (max-width:600px){h1{margin-top:18px}}
 @media (max-height:540px) and (min-width:601px){main{padding-top:max(14px,env(safe-area-inset-top))}.mark{width:60px}
-  h1{margin-top:10px;font-size:min(10.5vw,16vh)}.lead{margin-top:8px;font-size:15px;max-width:none}
-  .now{margin-top:8px}.now b{font-size:18px}.hint,#labels{display:none}}
-@media (prefers-reduced-motion:reduce){#stars i,.mark .eyes,.mark .sun{animation:none}#stars i{opacity:.6}}
+  h1{margin-top:10px;font-size:min(10.5vw,16vh)}}
+@media (prefers-reduced-motion:reduce){#stars i,.mark .eyes,.mark .sun{animation:none}#stars i{opacity:.6}
+  .js main,.js #pano,.js #stars{transition:none}}
 </style>
 </head>
 <body>
@@ -70,22 +64,20 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid currentCo
     <circle cx="216" cy="15" r="13.5" fill="none" stroke="#FF5B14" stroke-width="2.5" stroke-dasharray="3.2 3.9"/></g>
   </svg>
   <h1>Chunnt bald<span>.</span></h1>
-  <p class="lead">Trams live, was hüt lauft, günstigs Esse und Lernplätz. Alles für Züri, i eire App.</p>
-  <p class="now"><i></i><b id="time">--:--</b><span id="liecht">Züri</span></p>
 </main>
 <div id="pano" aria-label="Rundblick vo de Quaibrugg: Züri im Liecht vo jetzt" role="img">
   <div id="water"></div>
   <svg id="ring" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs><g id="r"><g id="sunwrap"></g><!--RING--></g></defs>
+    <defs><g id="r"><g id="sunwrap"></g><!--RING--></g><!--TRAM--></defs>
     <use href="#r"/><use href="#r" x="1440"/><use href="#r" x="2880"/>
+    <g id="tram" opacity="0"><use href="#tramfig"/><use href="#tramfig" x="1440"/><use href="#tramfig" x="2880"/></g>
   </svg>
-  <div id="labels"></div>
 </div>
 <footer>
   <span><a href="https://harty13.github.io/zueri-privacy/">Datenschutz</a> · © OpenStreetMap, swisstopo</span>
-  <span class="hint">Rundblick vo de Quaibrugg · zieh d Stadt</span>
 </footer>
 <script>
+document.documentElement.classList.add("js");
 const D = /*DATA*/;
 // Ring geometry (rundblick master): x = ((az - 200) mod 360) * 4, spire tips at SPIRE, waterline at WL.
 const LAT = 47.3663, LON = 8.544, TOP = 96, SPIRE = 178, WL = 292, BOT = 314;
@@ -134,21 +126,17 @@ const THEME = {
   abig:  {ink: "#F6F2E8", soft: "#F6F2E8B8", foot: "#F6F2E8B8", hot: "#FFE11A", sun: "#FF5B14"},
   nacht: {ink: "#F6F2E8", soft: "#F6F2E8B0", foot: "#F6F2E8B0", hot: "#FFE11A", sun: "#FFB547"},
 };
-const MARKS = [[200, "Uetliberg"], [468, "Prime Tower"], [548, "St. Peter"], [630, "Grossmünster"], [745, "ETH"],
-  [1132, "Opernhaus"], [1262, "Alpe"]];
 
 const pano = document.getElementById("pano"), ring = document.getElementById("ring"), water = document.getElementById("water");
-const labels = document.getElementById("labels"), sunwrap = document.getElementById("sunwrap"), main = document.querySelector("main");
+const sunwrap = document.getElementById("sunwrap"), main = document.querySelector("main"), tram = document.getElementById("tram");
 const root = document.documentElement.style;
-labels.innerHTML = [0, 1440, 2880].map(o => MARKS.map(([x, n]) => `<span data-x="${x + o}">${n}</span>`).join("")).join("");
-const spans = [...labels.children];
 
-let s = 2, W = 0, vw = 0, anchor = .5, textBottom = 0, panoTop = 0, liecht = "", lastSun = null, amp = 0;
+let s = 2, W = 0, vw = 0, anchor = .5, textBottom = 0, panoTop = 0, liecht = "", lastSun = null;
 // Layout: the city is as big as the screen allows, but its tallest spire always stays below the text.
 function layout() {
   vw = innerWidth; const vh = innerHeight, narrow = vw <= 600, short = vh <= 540 && !narrow;
   textBottom = main.getBoundingClientRect().bottom;
-  const extra = narrow ? 58 : short ? 44 : 66;          // water below the waterline: labels and footer
+  const extra = narrow ? 44 : short ? 36 : 52;          // water below the waterline, room for the footer
   const gap = narrow ? 30 : short ? 18 : 44;            // clear air between the text and the spire tips
   const sH = (narrow ? Math.min(Math.max(vh * .5, 260), 470) : Math.min(Math.max(vh * .68, 300), 820)) / (BOT - 166);
   const sFit = (vh - extra - textBottom - gap) / (BOT - SPIRE);
@@ -161,9 +149,6 @@ function layout() {
   ring.setAttribute("width", 4320 * s); ring.setAttribute("height", (BOT - TOP) * s);
   water.style.height = extra + (BOT - WL) * s + 2 + "px";
   W = 1440 * s;
-  labels.style.top = (BOT - TOP) * s + 12 + "px";
-  spans.forEach(e => e.style.left = e.dataset.x * s + "px");
-  amp = reduce ? 0 : Math.min(Math.max((vw / s - CLUSTER) / 2 - 4, 3), 40);   // sway, in ring units
   sky(); stars();
   if (lastSun) drawSun(lastSun);
 }
@@ -203,7 +188,9 @@ function paint(l) {
   for (const k of ["ink", "soft", "foot", "hot"]) root.setProperty("--" + k, t[k]);
   root.setProperty("--water", slots.river);
   document.querySelector('meta[name="theme-color"]').content = D.sky[l][0][0];
-  document.getElementById("liecht").textContent = "Züri · " + NAMES[l];
+  const lit = l === "abig" || l === "nacht";              // the tram's lamps, as in the app
+  document.getElementById("tram-day").setAttribute("display", lit ? "none" : "inline");
+  document.getElementById("tram-lit").setAttribute("display", lit ? "inline" : "none");
   sky(); stars();
 }
 // The sun stands where it really is; if it would climb into the text, it stops just below it.
@@ -222,68 +209,62 @@ function hands(date) {
   set("st-peter-hour", (h % 12 + min / 60) * 30); set("st-peter-minute", min * 6);
 }
 function tick() {
-  const d = now(), sp = sun(d), {h, min} = zhParts(d);
-  document.getElementById("time").textContent = String(h).padStart(2, "0") + ":" + String(min).padStart(2, "0");
+  const d = now(), sp = sun(d);
   const l = liechtOf(sp, d);
   if (l !== liecht) paint(l);
   drawSun(sp); hands(d);
 }
 
-// Motion: the city settles onto the Altstadt, then sways a little around it. Dragging turns the full 360°,
-// and where you let go becomes the new resting point.
-let home = 0, off = 0, drag = null, vel = 0, last = 0, swayT0 = 0, intro = null, running = false;
-const PERIOD = 46;                                       // seconds for one sway there and back
-const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+// Motion: the city simply stands there. Only a Flexity glides along the Limmatquai, slowly, fading in and
+// out like the trams on the Karte; then the quay is quiet for a while. Dragging turns the full 360°.
+let off = 0, drag = null, vel = 0, last = 0, running = false;
+const TRAM = {from: 930, to: 596, first: 704, v: 2.6, fadeIn: 28, fadeOut: 30, pause: 26, still: 668};   // ring units, units/s, s
+let tramX = TRAM.first, tramStart = TRAM.first, tramWait = 0;
+const smooth = p => p * p * (3 - 2 * p);
+function moveTram(dt) {
+  if (tramWait > 0) { tramWait -= dt; if (tramWait <= 0) tramX = tramStart = TRAM.from; }
+  else { tramX -= TRAM.v * dt; if (tramX <= TRAM.to) { tramX = TRAM.to; tramWait = TRAM.pause; } }
+  const o = tramWait > 0 ? 0 : smooth(Math.min(1, (tramStart - tramX) / TRAM.fadeIn, (tramX - TRAM.to) / TRAM.fadeOut));
+  placeTram(o);
+}
+function placeTram(o) {
+  tram.setAttribute("transform", `translate(${tramX.toFixed(2)} ${WL + .4})`);
+  tram.setAttribute("opacity", o.toFixed(3));
+}
 function place() {
   const x = -(((off % W) + W) % W);
-  ring.style.transform = labels.style.transform = `translate3d(${x}px,0,0)`;
-  for (const e of spans) {                               // labels fade out towards the edges, no hard pops
-    const sx = e.dataset.x * s + x, d = Math.min(sx, vw - sx);
-    const o = Math.max(0, Math.min(1, (d - 34) / 40)).toFixed(2);
-    if (e.style.opacity !== o) e.style.opacity = o;
-  }
+  ring.style.transform = `translate3d(${x}px,0,0)`;
 }
 function frame(t) {
   const dt = Math.min(.05, Math.max(0, t - last) / 1000); last = t;
-  if (drag) {}
-  else if (Math.abs(vel) > 6) {
-    off += vel * dt; vel *= Math.pow(.04, dt);
-    if (Math.abs(vel) <= 6) settle(t);
-  } else if (intro) {
-    const p = Math.max(0, Math.min(1, (t - intro.t0) / intro.dur));
-    off = home + intro.d * (1 - ease(p));
-    if (p >= 1) { intro = null; swayT0 = t; }
-  } else if (amp) {
-    const k = Math.max(0, t - swayT0) / 1000;
-    off = home + amp * s * Math.sin(k * 2 * Math.PI / PERIOD) * Math.min(1, k / 8);
-  }
+  if (!drag && Math.abs(vel) > 6) { off += vel * dt; vel *= Math.pow(.04, dt); if (Math.abs(vel) <= 6) vel = 0; }
   place();
+  if (!reduce) moveTram(dt);
   if (!reduce || drag || Math.abs(vel) > 6) requestAnimationFrame(frame); else running = false;
 }
 const run = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
-function settle(t) { vel = 0; intro = null; home = off; swayT0 = t; }
-pano.addEventListener("pointerdown", e => { drag = {x: e.clientX, o: off, t: performance.now()}; vel = 0; intro = null;
+pano.addEventListener("pointerdown", e => { drag = {x: e.clientX, o: off, t: performance.now()}; vel = 0;
   pano.classList.add("drag"); pano.setPointerCapture(e.pointerId); run(); });
 pano.addEventListener("pointermove", e => { if (!drag) return; const n = performance.now();
   const nOff = drag.o - (e.clientX - drag.x); vel = (nOff - off) / Math.max(.008, (n - drag.t) / 1000); drag.t = n; off = nOff;
-  vel = Math.max(-3000, Math.min(3000, vel)); });
+  vel = Math.max(-1600, Math.min(1600, vel)); });
 const end = () => { if (!drag) return;
   if (performance.now() - drag.t > 120) vel = 0;        // finger stood still before letting go: no flick
-  drag = null; pano.classList.remove("drag");
-  if (Math.abs(vel) <= 6) settle(performance.now()); run(); };
+  drag = null; pano.classList.remove("drag"); run(); };
 pano.addEventListener("pointerup", end); pano.addEventListener("pointercancel", end);
-addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { intro = null; vel = (e.key === "ArrowRight" ? 1 : -1) * 900; run(); } });
+addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { vel = (e.key === "ArrowRight" ? 1 : -1) * 500; run(); } });
 
-// Re-layout keeps the same spot of the city in view (and the intro or sway running relative to it).
+// Re-layout keeps the same spot of the city in view.
 function relayout() {
-  const u = (home + vw * anchor) / s, du = (off - home) / s, di = intro ? intro.d / s : 0;
-  layout(); home = u * s - vw * anchor; off = home + du * s; if (intro) intro.d = di * s; place(); run();
+  const u = (off + vw * anchor) / s;
+  layout(); off = u * s - vw * anchor; place(); run();
 }
 tick();
 layout();
-home = off = (q.get("x") ? +q.get("x") : HOME) * s - vw * anchor;
-if (!reduce && !q.has("x")) { intro = {d: -34 * s, t0: performance.now() + 300, dur: 2800}; off = home + intro.d; }
+off = (q.get("x") ? +q.get("x") : HOME) * s - vw * anchor;
+if (reduce) { tramX = TRAM.still; placeTram(1); }
 place(); run();
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("in")));
 addEventListener("resize", relayout);
 if (document.fonts) document.fonts.ready.then(relayout);
 setInterval(tick, 15000);
