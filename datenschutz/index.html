@@ -22,6 +22,7 @@ h2{font-size:19px;margin:36px 0 6px}
 .meta,.lang{font:600 12px/1.4 Mono,ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
 a{color:var(--link)}
 ul{padding-left:1.2em}li{margin:.3em 0}
+mark{background:#FFE27A;color:#0E0E14;padding:0 .2em}
 hr{border:0;border-top:1px solid var(--line);margin:56px 0}
 </style>
 </head>
@@ -30,7 +31,7 @@ hr{border:0;border-top:1px solid var(--line);margin:56px 0}
 <a class="home" href="../">← züri.app</a>
 <article id="de" lang="de-CH">
 <h1>Datenschutz</h1>
-<p class="meta">Stand: 14. Dezember 2026</p>
+<p class="meta">Stand: <mark>Datum bei Veröffentlichung</mark></p>
 <p class="lang"><a href="#en">English version below</a></p>
 
 <p>«Züri» ist eine iPhone-App für die Stadt Zürich (Karte, Orte, Veranstaltungen, ÖV, Wetter). Wir sammeln so wenig wie möglich: Es gibt <strong>kein Konto, kein Login, keine Werbung, kein Tracking</strong> und keine Werbe-SDKs. Für eine anonyme Nutzungsstatistik nutzen wir TelemetryDeck (siehe unten); du kannst sie abschalten. Wir verkaufen keine Daten.</p>
@@ -43,20 +44,25 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <ul>
   <li>«Gmerkt» (gespeicherte Orte und Events), deine Einstellungen und die Stadtdaten werden nur lokal auf deinem iPhone gespeichert (auch für die Widgets). Löschst du die App, sind sie weg.</li>
   <li>Distanzen, Gehminuten, «offen jetzt», Suche und Sortierung berechnet die App auf dem Gerät.</li>
+  <li>Deine Antworten beim ersten Start (was dich interessiert) bleiben auf dem iPhone. Die App wählt damit aus, was sie dir zeigt; gesendet werden sie nie.</li>
+  <li>Erinnerungen an Gemerktes («Erinnere mi a Gmerkts», standardmässig aus) sind Mitteilungen, die das iPhone selbst plant. Unser Server erfährt nicht, was du gemerkt hast.</li>
 </ul>
 
 <h2>Standort</h2>
 <ul>
-  <li>Der Standort ist freiwillig und wird nur abgefragt, während du die App benutzt – nie im Hintergrund. Die App funktioniert auch ohne.</li>
-  <li>Die App nutzt ihn auf dem Gerät für die Karte und für Distanzen. Er wird nicht gespeichert und es werden keine Wege aufgezeichnet.</li>
+  <li>Der Standort ist freiwillig. Die App fragt ihn ab, während du sie benutzt; im Hintergrund nur, wenn du bei «Mis Züri» «Auch im Hintergrund» einschaltest (siehe unten). Die App funktioniert auch ohne.</li>
+  <li>Für die Karte und für Distanzen nutzt die App ihn nur auf dem Gerät. Er wird nicht gesendet und es werden keine Wege aufgezeichnet.</li>
   <li><strong>Ausnahme Verbindungssuche:</strong> Wenn du eine ÖV-Verbindung zu einem Ziel suchst, sendet die App deinen Startpunkt auf etwa 50&nbsp;m gerundet und das Ziel an unseren Server, der die Anfrage an den Fahrplandienst <a href="https://transport.opendata.ch">transport.opendata.ch</a> weiterleitet. Wir protokollieren diese Koordinaten nicht; die Antwort wird höchstens rund eine Minute zwischengespeichert. Für Abfahrten sendet die App nur Haltestellennummern.</li>
 </ul>
+
+<h2>Mis Züri</h2>
+<p>Schaltest du Mis Züri ein, speichert die App auf deinem iPhone, in welchen Feldern von etwa 100&nbsp;m du an welchem Tag warst, und mit «Auch im Hintergrund» auch dann, wenn die App geschlossen ist (iOS meldet dann nur grössere Ortswechsel). Uhrzeiten und Wege werden nicht gespeichert, nichts davon verlässt dein iPhone. Ausschalten und Löschen: in Mis Züri.</p>
 
 <h2>Karte (Mapbox)</h2>
 <p>Die Karte stammt von Mapbox Inc. (USA). Beim Laden der Karte erhält Mapbox technisch bedingt deine IP-Adresse und Angaben zum Gerät. Hast du den Standort erlaubt, sammelt das Mapbox-SDK zudem anonymisierte Nutzungs- und Standortstatistiken. Diese Statistik kannst du jederzeit abschalten: in der App unter «Ich» → «Standort» → «Statistik für Mapbox», bei der Standort-Abfrage oder über das (i) auf der Karte. Siehe die <a href="https://www.mapbox.com/legal/privacy">Datenschutzerklärung von Mapbox</a>.</p>
 
 <h2>Unser Server</h2>
-<p>Die App lädt die Stadtdaten (Orte, Veranstaltungen, Wetter- und Wassertemperaturen, Tram-Fahrpläne) von unserem Server bei Supabase (Datenbank in Zürich). Die Anfragen enthalten die App-Version, bei manchen Dateien eine zufällige Installations-ID (nur zur Begrenzung der Anfragen, nicht mit deiner Person verknüpft) und – technisch bedingt – deine IP-Adresse, die der Hoster kurzzeitig in Server-Protokollen speichern kann. Wetterdaten stammen aus offenen Daten (u.&nbsp;a. MeteoSchweiz, Stadt Zürich); die App fragt keine Wetterdienste direkt an.</p>
+<p>Die App lädt die Stadtdaten (Orte, Veranstaltungen, Wetter- und Wassertemperaturen, Tram-Fahrpläne) von unserem Server bei Supabase (Datenbank und Dateien in Zürich); Fahrplan-Anfragen beantwortet unser Server bei Fly.io (Rechenzentrum in Frankfurt, Deutschland). Die Anfragen enthalten die App-Version, bei manchen Dateien eine zufällige Installations-ID (nur zur Begrenzung der Anfragen, nicht mit deiner Person verknüpft) und – technisch bedingt – deine IP-Adresse, die der Hoster kurzzeitig in Server-Protokollen speichern kann. Wetterdaten stammen aus offenen Daten (u.&nbsp;a. MeteoSchweiz, Stadt Zürich); die App fragt keine Wetterdienste direkt an.</p>
 
 <h2>Adresssuche (Apple)</h2>
 <p>Suchst du nach einer Adresse, wird der eingegebene Text über Apple MapKit an Apple gesendet. Es gilt die <a href="https://www.apple.com/legal/privacy/">Datenschutzrichtlinie von Apple</a>. Öffnest du einen Ort in Apple Karten, Google Maps, SBB oder ZVV, gelten deren Bestimmungen.</p>
@@ -90,7 +96,7 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <article id="en" lang="en">
 <h1>Privacy</h1>
-<p class="meta">Last updated: 14 December 2026</p>
+<p class="meta">Last updated: <mark>date of publication</mark></p>
 <p class="lang"><a href="#de">Deutsche Version oben</a></p>
 
 <p>“Züri” is an iPhone app for the city of Zürich (map, places, events, public transport, weather). We collect as little as possible: there is <strong>no account, no login, no advertising, no tracking</strong> and no advertising SDK. For anonymous usage statistics we use TelemetryDeck (see below); you can turn them off. We do not sell data.</p>
@@ -103,20 +109,25 @@ Email: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <ul>
   <li>“Gmerkt” (saved places and events), your settings and the city data are stored only on your iPhone (also for the widgets). Deleting the app removes them.</li>
   <li>Distances, walking minutes, “open now”, search and sorting are computed on the device.</li>
+  <li>Your answers at the first start (what you are interested in) stay on the iPhone. The app uses them to choose what to show you; they are never sent.</li>
+  <li>Reminders of saved items (“Erinnere mi a Gmerkts”, off by default) are notifications the iPhone schedules itself. Our server does not learn what you saved.</li>
 </ul>
 
 <h2>Location</h2>
 <ul>
-  <li>Location is optional and only requested while you use the app – never in the background. The app works without it.</li>
-  <li>The app uses it on the device for the map and for distances. It is not stored and no routes are recorded.</li>
+  <li>Location is optional. The app asks for it while you use it; in the background only if you turn on “Auch im Hintergrund” in “Mis Züri” (see below). The app works without it.</li>
+  <li>For the map and for distances the app uses it on the device only. It is not sent and no routes are recorded.</li>
   <li><strong>Exception, connection search:</strong> when you look up a public-transport connection to a destination, the app sends your starting point rounded to about 50&nbsp;m and the destination to our server, which forwards the request to the timetable service <a href="https://transport.opendata.ch">transport.opendata.ch</a>. We do not log these coordinates; the answer is cached for about one minute at most. For departures the app sends stop numbers only.</li>
 </ul>
+
+<h2>Mis Züri</h2>
+<p>If you turn on Mis Züri, the app stores on your iPhone which squares of about 100&nbsp;m you were in on which day, and with “Auch im Hintergrund” also while the app is closed (iOS then reports only larger changes of location). Times and routes are not stored, and none of it leaves your iPhone. To turn it off or delete it: in Mis Züri.</p>
 
 <h2>Map (Mapbox)</h2>
 <p>The map is provided by Mapbox Inc. (USA). Loading the map necessarily gives Mapbox your IP address and device information. If you allow location, the Mapbox SDK also collects anonymised usage and location statistics. You can turn these statistics off at any time: in the app under “Ich” → “Standort” → “Statistik für Mapbox”, in the location prompt, or via the (i) on the map. See <a href="https://www.mapbox.com/legal/privacy">Mapbox’s privacy policy</a>.</p>
 
 <h2>Our server</h2>
-<p>The app downloads the city data (places, events, weather and water temperatures, tram timetables) from our server at Supabase (database in Zürich). Requests contain the app version, for some files a random installation ID (only for rate limiting, not linked to you) and – necessarily – your IP address, which the host may keep briefly in server logs. Weather data comes from open data (e.g. MeteoSwiss, City of Zürich); the app does not contact weather services directly.</p>
+<p>The app downloads the city data (places, events, weather and water temperatures, tram timetables) from our server at Supabase (database and files in Zürich); timetable requests are answered by our server at Fly.io (data centre in Frankfurt, Germany). Requests contain the app version, for some files a random installation ID (only for rate limiting, not linked to you) and – necessarily – your IP address, which the host may keep briefly in server logs. Weather data comes from open data (e.g. MeteoSwiss, City of Zürich); the app does not contact weather services directly.</p>
 
 <h2>Address search (Apple)</h2>
 <p>When you search for an address, the text you type is sent to Apple via Apple MapKit. <a href="https://www.apple.com/legal/privacy/">Apple’s privacy policy</a> applies. If you open a place in Apple Maps, Google Maps, SBB or ZVV, their terms apply.</p>
