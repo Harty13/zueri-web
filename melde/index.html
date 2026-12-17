@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>züri.app · Mäld din Aalass</title>
-<meta name="description" content="Du machsch öppis z Züri? Mäld din Aalass, mir bringed en i d App.">
+<title>züri.app · Meld din Alass</title>
+<meta name="description" content="Du machsch öppis z Züri? Meld din Alass, mir bringed en i d App.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Poster;src:url(../fonts/BricolageGrotesque-Poster.woff) format("woff");font-display:swap}
@@ -41,13 +41,13 @@ button:disabled{opacity:.5}
 <main>
 <a class="home" href="../">← züri.app</a>
 <section id="form-part">
-<h1>Mäld din Aalass</h1>
-<p class="lead">Du machsch öppis z Züri: e Cypher, es Open Mic, e Vernissage, e Lesig, e Flohmi, e Party im Keller? Säg's eus. Mir lueged jede Mäldig a und bringed sie i d App.</p>
+<h1>Meld din Alass</h1>
+<p class="lead">Du machsch öppis z Züri: e Cypher, es Open Mic, e Vernissage, e Lesig, e Flohmi, e Party im Keller? Säg's eus. Mir lueged jede Meldig a und bringed sie i d App.</p>
 <form id="melde" novalidate>
   <label for="title">Was</label>
   <input id="title" name="title" maxlength="120" required placeholder="LMNzh Jam: Open Cypher">
 
-  <label for="category">Was für en Aalass</label>
+  <label for="category">Was für en Alass</label>
   <select id="category" name="category" required>
     <option value="">Uswähle …</option>
     <option value="konzert">Konzert, Cypher, Open Mic</option>
@@ -72,10 +72,10 @@ button:disabled{opacity:.5}
   <label for="venue">Wo</label>
   <input id="venue" name="venue" maxlength="80" required placeholder="Werk21">
 
-  <label for="address">Adrässe <small>(freiwillig, dänn findet mer's uf de Karte)</small></label>
+  <label for="address">Adresse <small>(freiwillig, dänn findet mer's uf de Charte)</small></label>
   <input id="address" name="address" maxlength="120" placeholder="Wasserwerkstrasse 21">
 
-  <label for="link">Link <small>(Instagram-Post, Websiite, Tickets)</small></label>
+  <label for="link">Link <small>(Instagram-Post, Website, Tickets)</small></label>
   <input id="link" name="link" type="url" maxlength="300" required placeholder="https://www.instagram.com/p/…">
 
   <label for="crew">Wer macht's <small>(Crew, Kollektiv, Artist; freiwillig)</small></label>
@@ -84,24 +84,24 @@ button:disabled{opacity:.5}
   <label for="text">Churz beschribe <small>(freiwillig, max. 600 Zeiche)</small></label>
   <textarea id="text" name="text" maxlength="600"></textarea>
 
-  <div class="hp" aria-hidden="true"><label for="website">Websiite</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
   <button type="submit" id="send">Abschicke</button>
   <p class="msg" id="msg" role="status"></p>
-  <p class="note">Mir fröged kein Name und kei E-Mail. D Mäldig chunnt nur i d App, wänn mir sie aagluegt händ. Mit em Abschicke säisch du, dass mir d Angabe i de App zeige dörfed. <a href="../datenschutz/">Datenschutz</a></p>
+  <p class="note">Mir fröged kein Name und kei E-Mail. D Meldig chunnt nur i d App, wänn mir sie agluegt hend. Mit em Abschicke seisch du, dass mir d Angabe i de App zeige dörfed. <a href="../datenschutz/">Datenschutz</a></p>
 </form>
 </section>
 <section class="done" id="done">
 <h2>Merci!</h2>
-<p>Dini Mäldig isch aachoo. Mir lueged sie aa und bringed sie i d App, wänn alles passt.</p>
-<p><a href="./">Nomal öppis mälde</a></p>
+<p>Dini Meldig isch acho. Mir lueged sie a und bringed sie i d App, wänn alles passt.</p>
+<p><a href="./">Nomal öppis melde</a></p>
 </section>
 </main>
 <script>
 (function () {
   var ENDPOINT = "https://qgqagaiagoitzuyhgcop.supabase.co/functions/v1/melde";
-  var FIELDS = {title: "Was", category: "Was für en Aalass", date: "Wänn", time: "Ab", end_time: "Bis",
-    venue: "Wo", address: "Adrässe", link: "Link", crew: "Wer macht's", text: "Beschribig"};
+  var FIELDS = {title: "Was", category: "Was für en Alass", date: "Wänn", time: "Ab", end_time: "Bis",
+    venue: "Wo", address: "Adresse", link: "Link", crew: "Wer macht's", text: "Beschribig"};
   var opened = Date.now();
   var form = document.getElementById("melde");
   var msg = document.getElementById("msg");
@@ -125,9 +125,9 @@ button:disabled{opacity:.5}
           msg.textContent = (FIELDS[res.json.field] || res.json.field) + ": " + res.json.error;
           var el = form.elements[res.json.field]; if (el) el.focus();
         } else if (res.status === 429) {
-          msg.textContent = "Grad sind vill Mäldige choo. Probier's i es paar Minute nomal.";
+          msg.textContent = "Grad sind viel Meldige cho. Probier's i es paar Minute nomal.";
         } else {
-          msg.textContent = "Das hät nöd klappt. Probier's spöter nomal.";
+          msg.textContent = "Das hett nöd klappt. Probier's spöter nomal.";
         }
       })
       .catch(function () { msg.className = "msg bad"; msg.textContent = "Kei Verbindig. Probier's spöter nomal."; })
