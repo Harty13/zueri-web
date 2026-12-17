@@ -30,7 +30,7 @@ hr{border:0;border-top:1px solid var(--line);margin:56px 0}
 <a class="home" href="../">← züri.app</a>
 <article id="de" lang="de-CH">
 <h1>Datenschutz</h1>
-<p class="meta">Stand: 14. Dezember 2026</p>
+<p class="meta">Stand: 17. Dezember 2026</p>
 <p class="lang"><a href="#en">English version below</a></p>
 
 <p>«züri.app» ist eine iPhone-App für die Stadt Zürich (Karte, Orte, Veranstaltungen, ÖV, Wetter). Wir sammeln so wenig wie möglich: Es gibt <strong>kein Konto, kein Login, keine Werbung, kein Tracking</strong> und keine Werbe-SDKs. Für eine anonyme Nutzungsstatistik nutzen wir TelemetryDeck (siehe unten); du kannst sie abschalten. Wir verkaufen keine Daten.</p>
@@ -54,6 +54,9 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <h2>Karte (Mapbox)</h2>
 <p>Die Karte stammt von Mapbox Inc. (USA). Beim Laden der Karte erhält Mapbox technisch bedingt deine IP-Adresse und Angaben zum Gerät. Hast du den Standort erlaubt, sammelt das Mapbox-SDK zudem anonymisierte Nutzungs- und Standortstatistiken. Diese Statistik kannst du jederzeit abschalten: in der App unter «Ich» → «Standort» → «Statistik für Mapbox», bei der Standort-Abfrage oder über das (i) auf der Karte. Siehe die <a href="https://www.mapbox.com/legal/privacy">Datenschutzerklärung von Mapbox</a>.</p>
+
+<h2>«Mäld din Aalass»</h2>
+<p>Über das Formular unter <a href="../melde/">züri.app/melde</a> können Veranstalter einen Anlass melden. Gespeichert werden nur die Angaben zum Anlass (Titel, Zeit, Ort, Link, Beschreibung, Name der Crew); wir fragen weder Namen noch E-Mail. Die Angaben gehen an unseren Server bei Supabase (Zürich); die Adresse wird für die Karte an die Adresssuche von swisstopo geschickt. Wir protokollieren keine IP-Adressen und keinen Inhalt der Anfrage. Jede Meldung wird geprüft, bevor sie in der App erscheint.</p>
 
 <h2>Unser Server</h2>
 <p>Die App lädt die Stadtdaten (Orte, Veranstaltungen, Wetter- und Wassertemperaturen, Tram-Fahrpläne) von unserem Server bei Supabase (Datenbank in Zürich). Die Anfragen enthalten die App-Version, bei manchen Dateien eine zufällige Installations-ID (nur zur Begrenzung der Anfragen, nicht mit deiner Person verknüpft) und – technisch bedingt – deine IP-Adresse, die der Hoster kurzzeitig in Server-Protokollen speichern kann. Wetterdaten stammen aus offenen Daten (u.&nbsp;a. MeteoSchweiz, Stadt Zürich); die App fragt keine Wetterdienste direkt an.</p>
@@ -90,7 +93,7 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <article id="en" lang="en">
 <h1>Privacy</h1>
-<p class="meta">Last updated: 14 December 2026</p>
+<p class="meta">Last updated: 17 December 2026</p>
 <p class="lang"><a href="#de">Deutsche Version oben</a></p>
 
 <p>“züri.app” is an iPhone app for the city of Zürich (map, places, events, public transport, weather). We collect as little as possible: there is <strong>no account, no login, no advertising, no tracking</strong> and no advertising SDK. For anonymous usage statistics we use TelemetryDeck (see below); you can turn them off. We do not sell data.</p>
@@ -114,6 +117,9 @@ Email: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <h2>Map (Mapbox)</h2>
 <p>The map is provided by Mapbox Inc. (USA). Loading the map necessarily gives Mapbox your IP address and device information. If you allow location, the Mapbox SDK also collects anonymised usage and location statistics. You can turn these statistics off at any time: in the app under “Ich” → “Standort” → “Statistik für Mapbox”, in the location prompt, or via the (i) on the map. See <a href="https://www.mapbox.com/legal/privacy">Mapbox’s privacy policy</a>.</p>
+
+<h2>«Mäld din Aalass» (submit an event)</h2>
+<p>Organisers can submit an event with the form at <a href="../melde/">züri.app/melde</a>. We store only the event's details (title, time, place, link, description, the crew's name) and ask for no name or e-mail. The details go to our server at Supabase (Zürich); the address is sent to swisstopo's address search for the map. We log no IP addresses and no request content. Every submission is reviewed before it appears in the app.</p>
 
 <h2>Our server</h2>
 <p>The app downloads the city data (places, events, weather and water temperatures, tram timetables) from our server at Supabase (database in Zürich). Requests contain the app version, for some files a random installation ID (only for rate limiting, not linked to you) and – necessarily – your IP address, which the host may keep briefly in server logs. Weather data comes from open data (e.g. MeteoSwiss, City of Zürich); the app does not contact weather services directly.</p>
