@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>züri.app · Mäld din Aalass</title>
+<meta name="description" content="Du machsch öppis z Züri? Mäld din Aalass, mir bringed en i d App.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Poster;src:url(../fonts/BricolageGrotesque-Poster.woff) format("woff");font-display:swap}
+@font-face{font-family:Mono;font-weight:600;src:url(../fonts/GeistMono-SemiBold.woff) format("woff");font-display:swap}
+:root{--bg:#F6F2E8;--ink:#0E0E14;--soft:#5E5B52;--line:#E4DED0;--link:#2626E6;--field:#FFFFFF;--pink:#FF4DB0;--bad:#B23E06}
+@media (prefers-color-scheme:dark){:root{--bg:#10162A;--ink:#F6F2E8;--soft:#B8B4C8;--line:#2A3150;--link:#9DB4FF;--field:#182040;--bad:#FF8A4C}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:620px;margin:0 auto;padding:28px 20px 64px}
+.home{display:inline-block;margin-bottom:32px;font:600 12px/1 Mono,ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-decoration:none}
+h1{font-family:Poster,sans-serif;font-weight:400;font-size:clamp(40px,10vw,68px);line-height:.95;margin:0 0 14px}
+p.lead{margin:0 0 28px;color:var(--soft)}
+label{display:block;font:600 12px/1.4 Mono,ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;margin:20px 0 6px}
+label small{text-transform:none;letter-spacing:0;font:13px/1.4 -apple-system,sans-serif;color:var(--soft)}
+input,select,textarea{width:100%;font:17px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row>div{min-width:0}
+input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance:none;min-height:48px}
+.row label{margin-top:20px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button{margin-top:28px;width:100%;font:700 17px/1 -apple-system,sans-serif;color:#0E0E14;background:var(--pink);border:0;border-radius:999px;padding:16px}
+button:disabled{opacity:.5}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+.msg{margin-top:18px;font-weight:600}
+.msg.bad{color:var(--bad)}
+.done{display:none}
+.done h2{font-family:Poster,sans-serif;font-weight:400;font-size:40px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<main>
+<a class="home" href="../">← züri.app</a>
+<section id="form-part">
+<h1>Mäld din Aalass</h1>
+<p class="lead">Du machsch öppis z Züri: e Cypher, es Open Mic, e Vernissage, e Lesig, e Flohmi, e Party im Keller? Säg's eus. Mir lueged jede Mäldig a und bringed sie i d App.</p>
+<form id="melde" novalidate>
+  <label for="title">Was</label>
+  <input id="title" name="title" maxlength="120" required placeholder="LMNzh Jam: Open Cypher">
+
+  <label for="category">Was für en Aalass</label>
+  <select id="category" name="category" required>
+    <option value="">Uswähle …</option>
+    <option value="konzert">Konzert, Cypher, Open Mic</option>
+    <option value="partys">Party</option>
+    <option value="kultur">Lesig, Talk, Workshop, Kultur</option>
+    <option value="usstellig">Usstellig, Vernissage</option>
+    <option value="theater">Theater, Comedy, Performance</option>
+    <option value="kino">Film</option>
+    <option value="flohmi">Flohmi</option>
+    <option value="maert">Märt, Pop-up</option>
+    <option value="sport">Sport, Skate, Tanz</option>
+    <option value="faescht">Fäscht</option>
+  </select>
+
+  <label for="date">Wänn</label>
+  <input id="date" name="date" type="date" required>
+  <div class="row">
+    <div><label for="time">Ab</label><input id="time" name="time" type="time" required></div>
+    <div><label for="end_time">Bis <small>(freiwillig)</small></label><input id="end_time" name="end_time" type="time"></div>
+  </div>
+
+  <label for="venue">Wo</label>
+  <input id="venue" name="venue" maxlength="80" required placeholder="Werk21">
+
+  <label for="address">Adrässe <small>(freiwillig, dänn findet mer's uf de Karte)</small></label>
+  <input id="address" name="address" maxlength="120" placeholder="Wasserwerkstrasse 21">
+
+  <label for="link">Link <small>(Instagram-Post, Websiite, Tickets)</small></label>
+  <input id="link" name="link" type="url" maxlength="300" required placeholder="https://www.instagram.com/p/…">
+
+  <label for="crew">Wer macht's <small>(Crew, Kollektiv, Artist; freiwillig)</small></label>
+  <input id="crew" name="crew" maxlength="80">
+
+  <label for="text">Churz beschribe <small>(freiwillig, max. 600 Zeiche)</small></label>
+  <textarea id="text" name="text" maxlength="600"></textarea>
+
+  <div class="hp" aria-hidden="true"><label for="website">Websiite</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+  <button type="submit" id="send">Abschicke</button>
+  <p class="msg" id="msg" role="status"></p>
+  <p class="note">Mir fröged kein Name und kei E-Mail. D Mäldig chunnt nur i d App, wänn mir sie aagluegt händ. Mit em Abschicke säisch du, dass mir d Angabe i de App zeige dörfed. <a href="../datenschutz/">Datenschutz</a></p>
+</form>
+</section>
+<section class="done" id="done">
+<h2>Merci!</h2>
+<p>Dini Mäldig isch aachoo. Mir lueged sie aa und bringed sie i d App, wänn alles passt.</p>
+<p><a href="./">Nomal öppis mälde</a></p>
+</section>
+</main>
+<script>
+(function () {
+  var ENDPOINT = "https://qgqagaiagoitzuyhgcop.supabase.co/functions/v1/melde";
+  var FIELDS = {title: "Was", category: "Was für en Aalass", date: "Wänn", time: "Ab", end_time: "Bis",
+    venue: "Wo", address: "Adrässe", link: "Link", crew: "Wer macht's", text: "Beschribig"};
+  var opened = Date.now();
+  var form = document.getElementById("melde");
+  var msg = document.getElementById("msg");
+  var send = document.getElementById("send");
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    msg.className = "msg"; msg.textContent = "";
+    var body = {elapsed_ms: Date.now() - opened};
+    Object.keys(FIELDS).concat(["website"]).forEach(function (k) { body[k] = form.elements[k].value; });
+    send.disabled = true; send.textContent = "Schicke …";
+    fetch(ENDPOINT, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return {status: r.status, json: j}; }); })
+      .then(function (res) {
+        if (res.status === 201) {
+          document.getElementById("form-part").style.display = "none";
+          document.getElementById("done").style.display = "block";
+          return;
+        }
+        msg.className = "msg bad";
+        if (res.status === 400 && res.json.field) {
+          msg.textContent = (FIELDS[res.json.field] || res.json.field) + ": " + res.json.error;
+          var el = form.elements[res.json.field]; if (el) el.focus();
+        } else if (res.status === 429) {
+          msg.textContent = "Grad sind vill Mäldige choo. Probier's i es paar Minute nomal.";
+        } else {
+          msg.textContent = "Das hät nöd klappt. Probier's spöter nomal.";
+        }
+      })
+      .catch(function () { msg.className = "msg bad"; msg.textContent = "Kei Verbindig. Probier's spöter nomal."; })
+      .then(function () { send.disabled = false; send.textContent = "Abschicke"; });
+  });
+})();
+</script>
+</body>
+</html>
