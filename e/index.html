@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En Alass i Züri · züri.app</title>
+<meta name="robots" content="noindex">
+<meta property="og:site_name" content="züri.app">
+<meta property="og:title" content="En Alass i Züri">
+<meta property="og:description" content="Was lauft, wo s guet isch: d Stadt i eim App.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Poster;src:url(../fonts/BricolageGrotesque-Poster.woff) format("woff");font-display:swap}
+@font-face{font-family:Mono;font-weight:600;src:url(../fonts/GeistMono-SemiBold.woff) format("woff");font-display:swap}
+:root{--bg:#F6F2E8;--ink:#0E0E14;--soft:#5E5B52;--line:#E4DED0;--link:#2626E6}
+@media (prefers-color-scheme:dark){:root{--bg:#10162A;--ink:#F6F2E8;--soft:#B8B4C8;--line:#2A3150;--link:#9DB4FF}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:28px 20px 64px}
+.home{display:inline-block;margin-bottom:40px;font:600 12px/1 Mono,ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-decoration:none}
+.kicker{font:600 12px/1.4 Mono,ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+h1{font-family:Poster,sans-serif;font-weight:400;font-size:clamp(36px,9vw,56px);line-height:.98;letter-spacing:-.01em;margin:0 0 16px;overflow-wrap:anywhere}
+.fact{margin:0;font-size:19px}
+.fact+.fact{color:var(--soft)}
+.actions{margin-top:36px;display:flex;flex-direction:column;gap:12px}
+.btn{display:block;text-align:center;padding:15px 18px;border-radius:14px;font-weight:600;text-decoration:none;color:var(--bg);background:var(--ink)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.maps{display:flex;gap:12px}.maps .btn{flex:1}
+.note{margin-top:28px;color:var(--soft);font-size:15px}
+a{color:var(--link)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body data-kind="event">
+<main>
+<a class="home" href="../">← züri.app</a>
+<p class="kicker">Alass</p>
+<h1 id="title">En Alass i Züri</h1>
+<p class="fact" id="when" hidden></p>
+<p class="fact" id="where" hidden></p>
+<div class="actions">
+  <a class="btn" id="open" href="#" hidden>I züri.app ufmache</a>
+  <a class="btn alt" id="source" href="#" rel="noopener" hidden>Tickets und Infos</a>
+  <a class="btn alt" href="https://testflight.apple.com/join/5AADvWUb">No kei züri.app? Hol dir d Beta</a>
+</div>
+<p class="note">züri.app isch d Stadt-App für Züri, im Moment als Beta fürs iPhone.</p>
+</main>
+<script src="../share.js"></script>
+</body>
+</html>
