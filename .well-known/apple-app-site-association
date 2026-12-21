@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["AJN7UYMS5W.dev.erikschnell.zueri"],
+        "components": [
+          { "/": "/e/*", "comment": "Shared event: /e/?id=<uuid>" },
+          { "/": "/p/*", "comment": "Shared place: /p/?id=<uuid>" }
+        ]
+      }
+    ]
+  }
+}
