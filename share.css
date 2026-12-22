@@ -1,0 +1,47 @@
+/* Landing page of a shared link (/e/, /p/): the head of the app's own detail page, then what to do. */
+@font-face{font-family:Poster;src:url(fonts/BricolageGrotesque-Poster.woff) format("woff");font-display:swap}
+@font-face{font-family:UI;font-weight:600;src:url(fonts/BricolageGrotesque-UI-SemiBold.woff) format("woff");font-display:swap}
+@font-face{font-family:Mono;font-weight:600;src:url(fonts/GeistMono-SemiBold.woff) format("woff");font-display:swap}
+:root{--tinte:#0E0E14;--papier:#F6F2E8;--linie:#E4DED0;--grau:#5E5B52;
+  --fill:#FFA3D1;--ink:var(--tinte);--title:var(--ink);--rim:none}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--papier);-webkit-text-size-adjust:100%}
+body{font:600 17px/1.35 UI,system-ui,sans-serif;color:var(--tinte);background:var(--papier);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a:focus-visible{outline:3px solid #2626E6;outline-offset:3px}
+.wrap{max-width:520px;margin:0 auto}
+.head{position:relative;overflow:hidden;background:var(--fill);color:var(--ink);padding:max(26px,env(safe-area-inset-top)) 22px 54px}
+#paper{position:absolute;inset:0;width:100%;height:100%}
+.head .wrap{position:relative}
+.mark{display:inline-block}
+.mark svg{display:block;height:34px;width:auto;overflow:visible}
+#sticker{width:min(56vw,230px);aspect-ratio:1;margin:14px auto 12px;filter:drop-shadow(0 8px 10px #0003)}
+#sticker svg{display:block;width:100%;height:100%;overflow:visible}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+h1{font:400 clamp(44px,13vw,64px)/.94 Poster,sans-serif;letter-spacing:-.01em;margin:8px 0 14px;color:var(--title);
+  overflow-wrap:anywhere;hyphens:auto;text-wrap:balance}
+h1.long{font-size:clamp(34px,9.6vw,48px)}
+h1.longer{font-size:clamp(27px,7.4vw,36px);line-height:1}
+.pill{display:inline-block;border-radius:17px;padding:8px 14px;font:600 14px/18px Mono,ui-monospace,monospace;
+  background:var(--tinte);color:var(--papier)}
+.dark .pill{background:var(--papier);color:var(--tinte)}
+.panel{position:relative;margin-top:-28px;border-radius:28px 28px 0 0;background:var(--papier);
+  padding:20px 16px max(40px,env(safe-area-inset-bottom))}
+.panel .wrap{display:grid;gap:12px}
+.where{display:flex;gap:14px;align-items:center;min-height:64px;background:#fff;border:1.5px solid var(--linie);border-radius:26px;padding:14px 16px}
+.where svg{flex:none;width:112px;height:auto}
+.where b,.promo b{display:block;font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.where span{color:var(--grau);font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;padding:8px 16px;border-radius:29px;font-size:18px;
+  background:var(--tinte);color:var(--papier)}
+.btn.alt{min-height:52px;font-size:16px;background:none;color:var(--tinte);border:2px solid var(--tinte)}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.btn,.promo{transition:transform .15s}.btn:active,.promo:active{transform:scale(.97)}
+.promo{display:flex;align-items:center;gap:13px;background:#fff;border:1.5px solid var(--linie);border-radius:26px;padding:14px}
+.promo img{flex:none;width:52px;height:52px;border-radius:12px;box-shadow:0 0 0 1px var(--linie)}
+.promo b{font-size:17px}.promo span span{font-size:14px;color:var(--grau)}
+.promo i{margin-left:auto;font-style:normal;font-size:15px;padding:9px 16px;border-radius:20px;background:var(--tinte);color:var(--papier)}
+@media (prefers-reduced-motion:no-preference){#sticker svg{animation:land .5s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes land{from{transform:scale(.7) rotate(-10deg);opacity:0}}}
+@media (prefers-reduced-motion:reduce){.btn,.promo{transition:none}}
