@@ -31,7 +31,7 @@ hr{border:0;border-top:1px solid var(--line);margin:56px 0}
 <a class="home" href="../">← züri.app</a>
 <article id="de" lang="de-CH">
 <h1>Datenschutz</h1>
-<p class="meta">Stand: 17. Dezember 2026</p>
+<p class="meta">Stand: 24. Dezember 2026</p>
 <p class="lang"><a href="#en">English version below</a></p>
 
 <p>«züri.app» ist eine iPhone-App für die Stadt Zürich (Karte, Orte, Veranstaltungen, ÖV, Wetter). Wir sammeln so wenig wie möglich: Es gibt <strong>kein Konto, kein Login, keine Werbung, kein Tracking</strong> und keine Werbe-SDKs. Für eine anonyme Nutzungsstatistik nutzen wir TelemetryDeck (siehe unten); du kannst sie abschalten. Wir verkaufen keine Daten.</p>
@@ -48,8 +48,10 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <h2>Standort</h2>
 <ul>
-  <li>Der Standort ist freiwillig und wird nur abgefragt, während du die App benutzt – nie im Hintergrund. Die App funktioniert auch ohne.</li>
-  <li>Die App nutzt ihn auf dem Gerät für die Karte und für Distanzen. Er wird nicht gespeichert und es werden keine Wege aufgezeichnet.</li>
+  <li>Der Standort ist freiwillig. Die App fragt ihn ab, während du sie benutzt; im Hintergrund nur, wenn du das für die letzte Verbindung oder für «Mis Züri» erlaubst (siehe unten). Die App funktioniert auch ohne.</li>
+  <li>Die App nutzt ihn auf dem Gerät für die Karte und für Distanzen. Wege werden nicht aufgezeichnet, und gespeichert wird nur, was unter «Mis Züri» steht.</li>
+  <li><strong>Letzte Verbindung:</strong> Mit deinem Ja prüft die App auch im Hintergrund auf deinem iPhone, ob du noch nicht zu Hause bist, und erinnert dich an die letzte Verbindung. Dein Standort bleibt dafür auf dem Gerät; der Fahrplan bekommt nur die Nummern von zwei Haltestellen. Ausschalten: unter «Ich» → «Mitteilige».</li>
+  <li><strong>Mis Züri:</strong> Schaltest du Mis Züri ein, speichert die App auf deinem iPhone, in welchen Feldern von etwa 100&nbsp;m und in welchen deiner Stammlokale du an welchem Tag warst, mit «Au im Hintergrund» auch dann, wenn die App geschlossen ist (iOS meldet dann nur längere Aufenthalte und grössere Ortswechsel). Uhrzeiten und Wege werden nicht gespeichert, und nichts davon verlässt dein iPhone. Ausschalten und löschen: in Mis Züri.</li>
   <li><strong>Ausnahme Verbindungssuche:</strong> Wenn du eine ÖV-Verbindung zu einem Ziel suchst, sendet die App deinen Startpunkt auf etwa 50&nbsp;m gerundet und das Ziel an unseren Server, der die Anfrage an den Fahrplandienst <a href="https://transport.opendata.ch">transport.opendata.ch</a> weiterleitet. Wir protokollieren diese Koordinaten nicht; die Antwort wird höchstens rund eine Minute zwischengespeichert. Für Abfahrten sendet die App nur Haltestellennummern.</li>
 </ul>
 
@@ -94,7 +96,7 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <article id="en" lang="en">
 <h1>Privacy</h1>
-<p class="meta">Last updated: 17 December 2026</p>
+<p class="meta">Last updated: 24 December 2026</p>
 <p class="lang"><a href="#de">Deutsche Version oben</a></p>
 
 <p>“züri.app” is an iPhone app for the city of Zürich (map, places, events, public transport, weather). We collect as little as possible: there is <strong>no account, no login, no advertising, no tracking</strong> and no advertising SDK. For anonymous usage statistics we use TelemetryDeck (see below); you can turn them off. We do not sell data.</p>
@@ -111,8 +113,10 @@ Email: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <h2>Location</h2>
 <ul>
-  <li>Location is optional and only requested while you use the app – never in the background. The app works without it.</li>
-  <li>The app uses it on the device for the map and for distances. It is not stored and no routes are recorded.</li>
+  <li>Location is optional. The app asks for it while you use it; in the background only if you allow that for the last connection or for “Mis Züri” (see below). The app works without it.</li>
+  <li>The app uses it on the device for the map and for distances. Routes are not recorded, and only what is described under “Mis Züri” is stored.</li>
+  <li><strong>Last connection:</strong> if you say yes, the app also checks in the background, on your iPhone, whether you are not home yet, and reminds you of the last connection. Your location stays on the device for this; the timetable only receives the numbers of two stops. To turn it off: “Ich” → “Mitteilige”.</li>
+  <li><strong>Mis Züri:</strong> if you turn on Mis Züri, the app stores on your iPhone which squares of about 100&nbsp;m and which of your regular places you were in on which day, and with “Au im Hintergrund” also while the app is closed (iOS then reports only longer stays and larger changes of location). Times and routes are not stored, and none of it leaves your iPhone. To turn it off or delete it: in Mis Züri.</li>
   <li><strong>Exception, connection search:</strong> when you look up a public-transport connection to a destination, the app sends your starting point rounded to about 50&nbsp;m and the destination to our server, which forwards the request to the timetable service <a href="https://transport.opendata.ch">transport.opendata.ch</a>. We do not log these coordinates; the answer is cached for about one minute at most. For departures the app sends stop numbers only.</li>
 </ul>
 
