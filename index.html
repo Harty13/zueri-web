@@ -21,8 +21,13 @@
 <link rel="icon" href="app-icon.png" type="image/png">
 <link rel="apple-touch-icon" href="app-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"züri.app","alternateName":["Züri","Züri App"],"url":"https://xn--zri-hoa.app/"}</script>
+<script type="importmap">{"imports":{"three":"./home/lib/three.module.min.js"}}</script>
+<link rel="modulepreload" href="./home/lib/three.module.min.js">
+<link rel="modulepreload" href="./home/lib/three.core.min.js">
 <link rel="preload" href="home/fonts/poster.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="home/shots/flug-handy.webp" as="image" media="(max-width:900px) and (orientation:portrait)">
 <link rel="stylesheet" href="home/base.css">
+<script>self.early={};for(const f of ["home/city.txt","home/geo.json"])(early[f]=fetch(f)).catch(()=>{})</script>
 <style>
 html{background:#3E9BEE}
 body{color:var(--papier)}
@@ -77,15 +82,26 @@ footer{background:var(--tinte);padding:44px var(--g) max(34px,env(safe-area-inse
 footer .mark{width:76px;margin-right:auto}
 footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
 @media (max-width:900px) and (orientation:portrait){
-  .pin::before{background:linear-gradient(180deg,rgba(var(--shade,22,45,136),var(--sa,.72)) 24%,rgba(var(--shade,22,45,136),0) 58%)}
-  .pin{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:20px;padding-top:max(92px,calc(env(safe-area-inset-top) + 74px))}
-  #start .pin{grid-template-rows:1fr;padding-top:0}
-  .pic{align-self:start}.pic .phone{height:auto;width:min(56vw,340px,36svh);margin-top:6svh}
-  #deck{height:auto;width:min(58vw,340px,42svh);margin:4svh 10vw 0 0}
-  h1{font-size:min(25vw,15.4svh)}h2{font-size:min(17.5vw,10svh)}
-  .txt p{font-size:18px}
-  #hint{display:none}
-  section{min-height:250lvh}
+  /* A phone held upright: see beats() in the script. The picture behind is exactly the first picture of the flight. */
+  #sky{background:#8FD8FF url(home/shots/flug-handy.webp) 50% 50%/auto 100%}
+  section{min-height:290lvh}#start{min-height:200lvh}
+  .pin,#start .pin{display:block;padding:0}
+  .pin::before,#start .pin::before{inset:0;-webkit-mask:none;mask:none;background:linear-gradient(180deg,rgba(var(--shade,22,45,136),.58),rgba(var(--shade,22,45,136),.30) 32%,rgba(var(--shade,22,45,136),0) 50%)}
+  #start .pin::before{background:linear-gradient(180deg,rgba(22,72,170,.42),rgba(22,72,170,.26) 40%,rgba(22,72,170,0) 58%)}
+  .txt{position:absolute;inset:calc(max(18px,env(safe-area-inset-top)) + 62px) var(--g) max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;will-change:auto}
+  #start .txt{bottom:max(58px,calc(env(safe-area-inset-bottom) + 40px))}
+  h1{font-size:min(29vw,16.5svh);line-height:.84}h2{font-size:min(20.5vw,11.8svh);line-height:.86}
+  h1,h2,.txt p{will-change:transform,opacity}
+  .txt p{font-size:17px;line-height:1.36;margin:0;background:var(--papier);color:var(--tinte);padding:15px 18px 16px;border-radius:18px;text-shadow:none;box-shadow:0 14px 34px -14px rgba(14,14,20,.55)}
+  .pic{position:absolute;inset:calc(max(18px,env(safe-area-inset-top)) + 52px) 0 16px;display:grid;place-items:center}
+  .pic .phone{height:min(100%,176vw);width:auto}
+  #deck{height:min(86%,126vw);left:-3vw}
+  #hint{inset:auto 0 max(18px,env(safe-area-inset-bottom));justify-content:center;font-size:15px;text-shadow:0 1px 10px rgba(22,45,136,.7)}#hint i{width:18px;height:28px;border-width:2px;border-radius:9px}#hint i::after{top:4px;height:6px}
+  #end h2{font-size:min(27vw,16svh)}#end .last{padding-bottom:12svh}#end .gross{font-size:20px}
+  #end .last{background:linear-gradient(0deg,rgba(74,38,104,.72),rgba(74,38,104,.45) 34%,rgba(74,38,104,0) 62%)}
+  #all{padding:64px var(--g) 56px}#all h2{font-size:21vw;line-height:.86}
+  #all ul{grid-template-columns:1fr 1fr!important;gap:30px 18px;margin-top:38px}
+  #all li{display:block;font-size:15px}#all li img{width:84px;height:84px;margin-bottom:10px}#all li b{font-size:27px}
 }
 @media (min-aspect-ratio:1/1){main>section:nth-child(odd):not(#start):not(#end) .pin{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}main>section:nth-child(odd):not(#start):not(#end) .txt{order:2}main>section:nth-child(odd):not(#start) .pin::before{transform:scaleX(-1)}}
 @media (max-height:520px){.pin{padding-top:58px}.pic .phone{height:78svh}#deck{height:70svh}h1{font-size:19vh}h2{font-size:17vh}.txt p{font-size:16px}}
@@ -103,25 +119,25 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
   <section id="start"><div class="pin"><div class="txt">
     <h1>Was lauft hüt in&nbsp;Züri?</h1>
     <p>züri.app zeigt dir dini Stadt: Aläss, günstigs Esse, Lernplätz und s letschte Tram hei. Für alli, wo da läbed.</p></div>
-    <div id="hint" aria-hidden="true"><i></i>Scroll und flüg los</div></div></section>
+    <div id="hint" aria-hidden="true"><i></i><span>Scroll und flüg los</span></div></div></section>
   <section><div class="pin"><div class="txt"><h2>Hüt gseht jede Tag anders us.</h2>
     <p>S Wätter, s Zmittag und en Alass grad um d Egge. Was jetzt passt, staht zoberscht.</p></div>
     <div class="pic"><div class="phone"><img src="home/shots/huet-morge.webp" alt="Hüt i de App: 9 Zentimeter Schnee, schlittle am Üetliberg"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>De nächst Brunne isch 4 Minute wäg.</h2>
     <p>Kafis, WC, Velopumpe, Ussichte: alles uf de Charte. De Kompass zeigt dir de Wäg.</p></div>
-    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/kompass.webp" alt="Kompass i de App: 290 Meter zum Brunne uf em Lindenhof"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/kompass.webp" alt="Kompass i de App: 290 Meter zum Brunne uf em Lindenhof"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>Tram, Velo oder z&nbsp;Fuess?</h2>
     <p>Säg, wo du ane wotsch. Du gsehsch uf ein Blick, was zerscht da isch.</p></div>
-    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/verbindig.webp" alt="Verbindig zum Irchelpark i de App"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/verbindig.webp" alt="Verbindig zum Irchelpark i de App"></div></div></div></section>
   <section id="lang"><div class="pin"><div class="txt"><h2>Jede Abig öppis los.</h2>
     <p>Rap, Oper, Flohmi, Comedy: jedi Szene hett ihre eigene Look. Merk der, was dir gfallt.</p></div>
     <div class="pic"><div id="deck"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>S letschte Tram fahrt nöd ohni dich.</h2>
     <p>züri.app erinneret dich rechtziitig. So chunsch au spat no hei.</p></div>
-    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/huet-nacht.webp" alt="Letschts Tram hei: 23:59 ab Wiedikon"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/huet-nacht.webp" alt="Letschts Tram hei: 23:59 ab Wiedikon"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>Wo bisch scho überall gsi?</h2>
     <p>Mis Züri baut dini eigeni Stadt. Je meh du amene Ort bisch, desto höcher wird de Turm. Das bliibt uf dim iPhone.</p></div>
-    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/stadt-3d.webp" alt="Mis Züri: 26 vo 34 Quartier"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/stadt-3d.webp" alt="Mis Züri: 26 vo 34 Quartier"></div></div></div></section>
   <section id="end"><div class="last"><h2>Chum, mir gönd use.</h2><p class="gross">züri.app chunnt bald in App Store.</p></div>
     <div id="all"><h2>Alles, was d Stadt cha.</h2><ul>
       <li><img src="home/stickers/gedeck.svg" width="76" height="76" alt="" loading="lazy"><span><b>Günstigs Esse</b>Zmittag bis 12 Franke, au i de Mensa.</span></li>
@@ -139,7 +155,7 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
       <small>Gebäude: © swisstopo. Strasse, Tram und Gwässer: © OpenStreetMap-Mitwirkendi.</small></footer>
   </section>
 </main>
-<script type="importmap">{"imports":{"three":"./home/lib/three.module.min.js"}}</script>
+
 <script type="module" src="home/flight.js"></script>
 </body>
 </html>

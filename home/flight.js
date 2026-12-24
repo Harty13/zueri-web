@@ -2,13 +2,16 @@
 // Axes: x east, z south, y up, in metres, origin 2683300/1247500 (LV95), y 0 = lake level.
 import * as THREE from "three";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const tall = () => innerWidth <= 900 && innerHeight > innerWidth, small = Math.min(innerWidth, innerHeight) < 761;
+const small = Math.min(innerWidth, innerHeight) < 761;
 const canvas = document.getElementById("gl");
 const SZENE = ["rap", "drag", "techno", "jazz", "comedy", "oper", "punk", "flohmi"];
 const secs = [...document.querySelectorAll("main>section")];
 const deck = document.getElementById("deck");
-deck.innerHTML = SZENE.map((s, i) => `<img src="home/scenes/${s}.webp" alt="" style="--i:${i}">`).join("");
+deck.innerHTML = SZENE.map((s, i) => `<img data-src="home/scenes/${s}.webp" alt="" style="--i:${i}">`).join("");
 const cards = [...deck.children];
+// The cards come later in the flight, so they wait until the city is here.
+const dress = () => cards.forEach(c => { if (c.dataset.src) { c.src = c.dataset.src; delete c.dataset.src; c.decode?.().catch(() => {}); } });
+setTimeout(dress, 9000); (self.early?.["home/city.txt"] ?? Promise.resolve()).then(r => r?.clone().arrayBuffer()).then(dress, dress);
 
 // Camera stops: [eye x, y, z, look x, y, z, light: -1 day, 0 dusk, 1 night], one per section, z = -north.
 // Stop 5 is only a start value: there the camera follows the last tram. At the last stop the sun comes up again.
@@ -21,6 +24,17 @@ const STOPS = [
   [-1130, 60, 200,-1830,  30,  380, 1],
   [ 820, 860, -1500, -560,  0,  260, 1],
   [ 330, 225, -1560, 1440, 128,  900, -0.42],
+];
+// A phone held upright has its own flight: closer and lower, with one clear motif in the lower half and calm sky for the headline.
+const TALL = [
+  [ 100, 104,  665,   90,  34,  290, -1],
+  [-130, 112,  430,  180,  34,  300, -0.95],
+  [ 112, 196,  490,    0,   4,  150, -0.5],
+  [ 250, 124,  -95,  152,  34, -700, -0.05],
+  [-960, 118,  -40,-1150,  84, -640, 0.6],
+  [-1130, 60,  200,-1830,  30,  380, 1],
+  [ 400, 470, -850, -215,  56,  210, 1],
+  [  60, 150, -420,  800, 116,  480, -0.42],
 ];
 const STICKERS = [
   ["gluehwii",330,-740],["vorhang",393,-892],["billet",560,-560],["kafitasse",-150,-300],["brunne",-43,-20],["buecherstapel",280,129],["floss",-90,-560],["cocktail",190,-500],
@@ -46,13 +60,13 @@ float rim(vec2 p){vec2 q=vec2(min(p.x+2850.,2050.-p.x),min(p.y+2750.,2250.-p.y))
 vec3 hills(){return mix(mix(uMid,uTop,.42)*mix(.95,.75,uNight),mix(vec3(.44,.60,.90),vec3(.40,.36,.72),uDawn),uDay);}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
 
-async function get(url, bin) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
-  if (!bin) return r.json();
-  return new Response(new Blob([Uint8Array.from(atob(await r.text()), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+// The page's head starts both downloads, long before this script is there.
+const load = url => (self.early?.[url] ?? fetch(url)).then(r => { if (!r.ok) throw new Error(url + " " + r.status); return r; });
+function unpack(b64) {
+  return new Response(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
 }
 
-function cityMeshes(buf) {
+function cityData(buf) {
   const dv = new DataView(buf), nb = dv.getUint32(0, true), nv = dv.getUint32(4, true), nt = dv.getUint32(8, true);
   let o = 12;
   const take = (T, n) => { const a = new T(buf.slice(o, o + n * 2)); o += n * 2; return a; };
@@ -89,6 +103,18 @@ function cityMeshes(buf) {
       c.bi.push(o, o + 1, o + 2, o, o + 2, o + 3); for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; c.bi.push(o + k, o + 4 + k, o + m, o + m, o + 4 + k, o + 4 + m); } }
     v += n; t += ct[b];
   }
+  return [...chunks.values()].map(c => ({p: new Float32Array(c.p), w: new Float32Array(c.w), i: new Uint32Array(c.i), bp: new Float32Array(c.bp), bw: new Float32Array(c.bw), bi: new Uint32Array(c.bi)}));
+}
+// Unpacking the city takes a phone about a second: a worker does it, so that text and scrolling stay free.
+async function loadCity() {
+  const raw = await (await load("home/city.txt")).arrayBuffer(), here = () => unpack(new TextDecoder().decode(raw)).then(cityData);
+  return new Promise((ok, no) => {
+    const src = `const HEAT=${JSON.stringify(HEAT)};${unpack};${cityData};onmessage=e=>unpack(new TextDecoder().decode(e.data)).then(cityData).then(r=>postMessage(r,r.flatMap(c=>Object.values(c).map(a=>a.buffer))),()=>postMessage(null))`;
+    const w = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"}))); w.onerror = () => no(new Error("worker"));
+    w.onmessage = e => { w.terminate(); e.data ? ok(e.data) : no(new Error("city")); }; w.postMessage(raw);
+  }).catch(here);
+}
+function cityMeshes(data) {
   const mat = new THREE.ShaderMaterial({uniforms: U, side: THREE.DoubleSide, vertexShader: `attribute vec4 w;varying vec3 P,V;varying vec4 W;${FOG}
     void main(){W=w;vec3 p=position;float g=clamp(uGrow*1.7-length(p.xz-vec2(100.,250.))/2900.,0.,1.);g=1.-pow(1.-g,3.);g*=1.+.12*sin(g*3.1416);
     p.y=mix(w.x-2.,p.y,g*(1.-.8*rim(p.xz)));if(p.y>w.x+2.)p.y+=w.w*uHeat*300.;P=p;vec4 m=viewMatrix*vec4(p,1.);V=m.xyz;gl_Position=projectionMatrix*m;}`,
@@ -113,9 +139,10 @@ function cityMeshes(buf) {
       float sd=roof?1.12:.66+.34*abs(n.x);c=mix(c,hc*sd,uHeat*smoothstep(.05,.16,W.w));c=mix(c,c*.72,uHeat*(1.-smoothstep(.05,.16,W.w)));}
     c=mix(fog(c,d,P.y),hills(),rim(P.xz)*.9);gl_FragColor=vec4(c,1.);}`, });
   const g = new THREE.Group();
-  const mesh = (p, w, i) => { const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute("w", new THREE.Float32BufferAttribute(w, 4));
-    geo.setIndex(new THREE.Uint32BufferAttribute(i, 1)); geo.computeBoundingSphere(); geo.boundingSphere.radius += 40; const m = new THREE.Mesh(geo, mat); m.renderOrder = 5; g.add(m); return m; };
-  g.blocks = [...chunks.values()].map(c => ({near: mesh(c.p, c.w, c.i), far: mesh(c.bp, c.bw, c.bi)}));
+  const mesh = (p, w, i) => { const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3)); geo.setAttribute("w", new THREE.BufferAttribute(w, 4));
+    geo.setIndex(new THREE.BufferAttribute(i, 1)); geo.computeBoundingSphere(); geo.boundingSphere.radius += 40; const m = new THREE.Mesh(geo, mat); m.renderOrder = 5; g.add(m); return m; };
+  // The detailed houses of a block are only made if the flight ever comes near it.
+  g.blocks = data.map(c => { const far = mesh(c.bp, c.bw, c.bi), b = {far, ball: far.geometry.boundingSphere, near: null, make() { b.near ??= mesh(c.p, c.w, c.i); }}; return b; });
   return g;
 }
 
@@ -306,21 +333,41 @@ const sky = document.getElementById("sky"), all = document.getElementById("all")
 document.documentElement.classList.add("fly");
 const parts = secs.map((s, i) => { const day = clamp(-STOPS[i][6]);   // each text has its own fixed shade, painted once
   s.style.setProperty("--sa", (.46 + day * .28).toFixed(2)); s.style.setProperty("--shade", `${Math.round(20 + day * 2)},${Math.round(9 + day * 36)},${Math.round(41 + day * 95)}`);
-  return {s, pin: s.firstElementChild, txt: s.querySelector(".txt"), pic: s.querySelector(".pic"), top: 0, len: 1}; });
-let pos = 0, vh = 1, allTop = 1e9, ys = scrollY, yv = 0, pinH = 1, upright = false, ticking = 0, textAt = 0;
+  return {s, pin: s.firstElementChild, txt: s.querySelector(".txt"), head: s.querySelector("h1,.txt h2"), note: s.querySelector(".txt p"), pic: s.querySelector(".pic"), top: 0, len: 1}; });
+let pos = 0, vh = 1, allTop = 1e9, ys = scrollY, yv = 0, pinH = 1, upright = null, ticking = 0, textAt = 0;
 const put = (el, k, v) => { let m = was.get(el); if (!m) was.set(el, m = {}); if (m[k] !== v) { m[k] = v; el.style[k] = v; } };
 function layout() {
-  vh = sky.clientHeight; pinH = parts[0].pin.clientHeight; upright = matchMedia("(max-width:900px) and (orientation:portrait)").matches;
+  vh = sky.clientHeight; pinH = parts[0].pin.clientHeight; const u = matchMedia("(max-width:900px) and (orientation:portrait)").matches;
+  if (u !== upright) { upright = u; for (const o of parts) for (const el of [o.pin, o.txt, o.head, o.note, o.pic]) if (el) { was.delete(el); el.style.transform = el.style.opacity = el.style.visibility = ""; } }
   for (const o of parts) { o.top = o.s.offsetTop; o.len = Math.max(1, o.s.offsetHeight - vh); }
   allTop = parts.at(-1).top + all.offsetTop; wake();
 }
 function place(y) {
   let best = 0;
+  const [g0, g1, share] = upright ? [.84, .40, .20] : [.68, .45, .16];
   for (let i = 0; i < parts.length; i++) { const o = parts[i], p = (y - o.top) / o.len; if (o.top - y > vh * .5) break;
-    best = i === parts.length - 1 ? i : i + smooth(clamp(p / 1.13)) * .16 + smooth(clamp((p - .68) / .45)) * .84; }
+    if (upright && !i) { best = smooth(clamp((p - .12) / ((o.len + vh * .5) / o.len - .12))); continue; }
+    best = i === parts.length - 1 ? i : i + smooth(clamp(p / (g0 + g1))) * share + smooth(clamp((p - g0) / g1)) * (1 - share); }
   return clamp(best, 0, STOPS.length - 1);
 }
+// Upright, each section has two beats: first the city with a headline and a note, then the phone or the cards, as large as the screen allows.
+function beats(y) {
+  for (let i = 0; i < parts.length - 1; i++) {
+    const o = parts[i], p = (y - o.top) / o.len, a = i ? Math.min(clamp((p + .27) / .16), clamp((1.12 - p) / .10)) : clamp((.80 - p) / .22), on = a > 0;
+    put(o.pin, "visibility", on ? "visible" : "hidden"); if (!on) continue; put(o.pin, "opacity", a.toFixed(3));
+    const come = i ? 1 - smooth(clamp((p + .27) / .34)) : 0, go = i ? smooth(clamp((p - .20) / .24)) : smooth(clamp((p - .10) / .66));
+    put(o.head, "transform", `translate3d(0,${(come * 70 - go * pinH * .34).toFixed(2)}px,0)`); put(o.head, "opacity", (1 - go).toFixed(3));
+    put(o.note, "transform", `translate3d(0,${(come * 130 + go * pinH * .22).toFixed(2)}px,0)`); put(o.note, "opacity", (1 - go).toFixed(3));
+    if (o.pic) { const up = 1 - smooth(clamp((p - .20) / .30)), out = smooth(clamp((p - .86) / .26)), turn = clamp((p - .20) / .92) - .5, side = i % 2 ? 1 : -1;
+      put(o.pic, "visibility", up < 1 ? "inherit" : "hidden");
+      put(o.pic, "transform", `perspective(1100px) translate3d(0,${(up * pinH * 1.08 - out * pinH * 1.02).toFixed(2)}px,0) rotateY(${(turn * -26 * side).toFixed(2)}deg) rotateX(${(up * 16 - out * 14).toFixed(2)}deg) rotate(${((up - out) * 5 * side).toFixed(2)}deg)`); }
+    if (o.s.id === "lang") swipe(p, .46, 22);
+  }
+}
+const swipe = (p, from, rate) => { const k = clamp(Math.floor((p - from) * rate), 0, cards.length - 2); if (deck.k !== k) { deck.k = k; deck.style.setProperty("--k", k); cards.forEach((c, j) => c.classList.toggle("gone", j < k)); } };
 function text(y) {
+  const late = allTop - y < 120; if (late !== text.late) document.body.classList.toggle("late", text.late = late);
+  if (upright) return beats(y);
   for (let i = 0; i < parts.length - 1; i++) {
     const o = parts[i], p = (y - o.top) / o.len, a = Math.min(i ? clamp((p + .52) / .30) : 1, clamp((1.36 - p) / .26)), on = a > 0, m = clamp(p, -.6, 1.4) - .5;
     put(o.pin, "visibility", on ? "visible" : "hidden"); if (!on) continue;
@@ -328,9 +375,8 @@ function text(y) {
     // another clock, and the two together make text and phone tremble.
     put(o.pin, "opacity", a.toFixed(3)); put(o.pin, "transform", `translate3d(0,${(y < o.top ? o.top - y : Math.min(0, o.top + o.len - y)).toFixed(2)}px,0)`); put(o.txt, "transform", `translate3d(0,${(m * -46).toFixed(2)}px,0)`);
     if (o.pic) put(o.pic, "transform", `translate3d(0,${(upright ? (1 - smooth(clamp((p - .02) / .20))) * .72 * pinH : m * -90).toFixed(2)}px,0) rotate(${(m * -3).toFixed(3)}deg)`);
-    if (o.s.id === "lang") { const k = clamp(Math.floor((p - .12) * 9), 0, cards.length - 2); if (deck.k !== k) { deck.k = k; deck.style.setProperty("--k", k); cards.forEach((c, j) => c.classList.toggle("gone", j < k)); } }
+    if (o.s.id === "lang") swipe(p, .12, 9);
   }
-  const late = allTop - y < 120; if (late !== text.late) document.body.classList.toggle("late", text.late = late);
 }
 function tick(now) {
   const y = scrollY, dt = Math.min(.05, Math.max(0, now - textAt) / 1000); textAt = now; pos = place(y);
@@ -339,13 +385,13 @@ function tick(now) {
 }
 function wake() { if (!ticking) { textAt = performance.now() - 16; ticking = requestAnimationFrame(tick); } }
 addEventListener("scroll", wake, {passive: true}); addEventListener("resize", layout); addEventListener("load", layout); document.fonts?.ready.then(layout);
-for (const im of document.querySelectorAll(".phone img,#deck img")) im.decode?.().catch(() => {});
+for (const im of document.querySelectorAll(".phone img")) im.decode?.().catch(() => {});
 new ResizeObserver(layout).observe(document.querySelector("main")); layout();
 
 canvas.addEventListener("webglcontextlost", () => canvas.classList.remove("on"));
 async function start() {
   if (!renderer || !("DecompressionStream" in self)) return;
-  const [buf, geo] = await Promise.all([get("home/city.txt", true), get("home/geo.json")]);
+  const [buf, geo] = await Promise.all([loadCity(), load("home/geo.json").then(r => r.json())]);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 4, 6000);
   const skyM = new THREE.Mesh(new THREE.SphereGeometry(4500, 32, 24), new THREE.ShaderMaterial({uniforms: {...U, hor: {value: horizon(geo.hor)}}, side: THREE.BackSide, depthWrite: false, depthTest: false,
@@ -364,26 +410,29 @@ async function start() {
     vec2 g=vec2(a*70.,d.y*70.);vec2 id=floor(g);float r=hash(id);float st=step(H.y,tn)*step(.965,r)*(1.-smoothstep(.0,.10+.08*fract(r*91.),length(fract(g)-.5)));
     c+=st*smoothstep(.1,.35,d.y)*(.25+.75*uNight)*(1.-uDay)*(.6+.4*sin(uT*1.4+r*600.));gl_FragColor=vec4(c,1.);}`}));
   skyM.renderOrder = 0; skyM.frustumCulled = false; scene.add(skyM);
-  const gr = ground(geo); const T = Object.values(geo.lines).map(P => { const t = track(P, gr.at); t.n = Math.max(1, Math.round(t.L / 900)); t.per = t.L / t.n; return t; });
+  const breathe = () => new Promise(r => setTimeout(r));   // small portions: the page answers to the finger in between
+  await breathe(); const gr = ground(geo); await breathe(); const T = Object.values(geo.lines).map(P => { const t = track(P, gr.at); t.n = Math.max(1, Math.round(t.L / 900)); t.per = t.L / t.n; return t; });
   const t14 = track(geo.l14, gr.at), t10 = track(geo.l10, gr.at), tw = track(geo.walk, gr.at), fleet = trams(T.reduce((s, t) => s + t.n, 0) + 2);
-  const rWalk = route(tw, [1, .88, .10], 5), r10 = route(t10, [1, .30, .69], 5), r14 = route(t14, [1, .72, .22], 1.3, false);
+  await breathe(); const rWalk = route(tw, [1, .88, .10], 5), r10 = route(t10, [1, .30, .69], 5), r14 = route(t14, [1, .72, .22], 1.3, false);
   const boat = boats(geo.water), snow = flakes(), beam = beams(gr.at);
-  const city = cityMeshes(buf);
+  await breathe(); const city = cityMeshes(buf); await breathe();
   scene.add(gr.mesh, city, rails(T), fleet, trees(geo.trees, gr.at), boat, clockFaces(), rWalk, r10, r14, beam, snow);
   const tex = await Promise.all(STICKERS.map(s => sticker(s[0])));
   const stk = STICKERS.map(([, x, n], i) => { const m = new THREE.SpriteMaterial({map: tex[i], transparent: true, depthWrite: false, alphaTest: .02}), s = new THREE.Sprite(m);
     s.position.set(x, gr.at(x, n), -n); s.userData = {y: gr.at(x, n) + 46 + (i * 37 % 23), k: 0, v: 0, r: (i * 53 % 17 - 8) / 45}; s.renderOrder = 7; s.scale.setScalar(.001); scene.add(s); return s; });
   // Eye on a curve through the stops; the view turns by angle, so that it never swings past the ground.
-  const eye = new THREE.CatmullRomCurve3(STOPS.map(s => new THREE.Vector3(s[0], s[1], s[2])), false, "centripetal"); let yaw0 = 0;
-  const turn = new THREE.CatmullRomCurve3(STOPS.map(s => { const x = s[3] - s[0], y = s[4] - s[1], z = s[5] - s[2]; let a = Math.atan2(x, -z); while (a - yaw0 > Math.PI) a -= 2 * Math.PI; while (a - yaw0 < -Math.PI) a += 2 * Math.PI; yaw0 = a; return new THREE.Vector3(a, Math.atan2(y, Math.hypot(x, z)), 0); }), false, "catmullrom", .4);
-  const legs = STOPS.slice(1).map((s, i) => Math.hypot(s[0] - STOPS[i][0], s[1] - STOPS[i][1], s[2] - STOPS[i][2]));
+  const flight = S => { const eye = new THREE.CatmullRomCurve3(S.map(s => new THREE.Vector3(s[0], s[1], s[2])), false, "centripetal"); let yaw0 = 0;
+  const turn = new THREE.CatmullRomCurve3(S.map(s => { const x = s[3] - s[0], y = s[4] - s[1], z = s[5] - s[2]; let a = Math.atan2(x, -z); while (a - yaw0 > Math.PI) a -= 2 * Math.PI; while (a - yaw0 < -Math.PI) a += 2 * Math.PI; yaw0 = a; return new THREE.Vector3(a, Math.atan2(y, Math.hypot(x, z)), 0); }), false, "catmullrom", .4);
+  const legs = S.slice(1).map((s, i) => Math.hypot(s[0] - S[i][0], s[1] - S[i][1], s[2] - S[i][2]));
+    return {eye, turn, legs}; };
+  const wide = flight(STOPS), high = flight(TALL); let way = upright ? high : wide;
   const ang = new THREE.Vector3(), pt = (c, f, o) => { const n = STOPS.length - 1; return c.getPoint(clamp(f / n), o); };
   const up = (x, a, b) => smooth(clamp((x - a) / (b - a))), DAYSUN = new THREE.Vector3(-.82, .34, .42).normalize(), DAWNSUN = new THREE.Vector3(.743, .26, .669).normalize(), head = new THREE.Vector3(), back = new THREE.Vector3(), front = new THREE.Vector3();
-  const best = Math.min(devicePixelRatio, 1.5); let level = 0, dpr = best, W = 0, H = 0;
+  const best = Math.min(devicePixelRatio, small ? 2 : 1.5); let level = 0, dpr = best, W = 0, H = 0;
   const size = () => { const w = innerWidth, h = sky.clientHeight; if (w === W && h === H) return; W = w; H = h;
-    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 66 : 48; cam.updateProjectionMatrix(); };
+    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = upright ? 62 : w < h ? 66 : 48; way = upright ? high : wide; cam.updateProjectionMatrix(); };
   size(); addEventListener("resize", size);
-  let roll = 0, vel = 0, pace = 16, seen = 0, count = 0, tb = null, tag = () => {}, cur = pos, last = performance.now(), t0 = last, mx = 0, my = 0, sx = 0, sy = 0; const e = new THREE.Vector3(), l = new THREE.Vector3(), off = new THREE.Vector3();
+  let roll = 0, vel = 0, pace = 16, seen = 0, before = 0, locked = false, count = 0, tb = null, tag = () => {}, cur = pos, last = performance.now(), t0 = last, mx = 0, my = 0, sx = 0, sy = 0; const e = new THREE.Vector3(), l = new THREE.Vector3(), off = new THREE.Vector3();
   if (matchMedia("(hover:hover)").matches && !calm) addEventListener("pointermove", ev => { mx = ev.clientX / innerWidth - .5; my = ev.clientY / innerHeight - .5; });
   const q = new THREE.Vector3(), hides = (p, b, more) => { if (!b) return false; q.copy(p).project(cam); const x = (q.x + 1) / 2 * W, y = (1 - q.y) / 2 * H, m = (small ? 26 : 56) + more;
     return q.z < 1 && x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m; };
@@ -392,23 +441,24 @@ async function start() {
     const gap = now - last, dt = Math.min(.1, Math.max(0, gap) / 1000), moving = Math.abs(pos - cur) > .002 || Math.abs(vel) > .004; last = now; count++;
     // Too slow for this device: draw a little coarser. Switch while the camera rests, in mid-flight only if it is really bad.
     if (now - t0 > 1200 && moving && gap < 250) { pace += (gap - pace) * .06; seen++; }
-    if (level < 2 && seen > 40 && pace > 22 && (!moving || pace > 38)) { level++; seen = 0; pace = 16; dpr = best * [1, .78, .6][level]; W = 0; size(); }
+    // If that does not help, the device itself keeps to a slower rhythm (iPhone in low power mode): then sharp again.
+    if (!locked && seen > 40 && (!moving || pace > 38)) { const to = level && pace > before * .88 ? 0 : pace > 22 && level < 2 ? level + 1 : level; if (to < level) locked = true; if (to !== level) { before = pace; level = to; seen = 0; dpr = best * [1, .78, .6][level]; W = 0; size(); } }
     U.uT.value = calm ? 0 : now / 1000; U.uGrow.value = calm ? 1 : clamp((now - t0) / 3000);
-    if (calm) cur = Math.round(pos); else { const n = Math.max(0, Math.min(STOPS.length - 2, Math.floor(cur))), far = Math.abs(cur - pos), top = Math.min(1.25, 1500 / legs[n]) * (1 + Math.max(0, far - 1) * 1.5) * 2 / 7;
+    if (calm) cur = Math.round(pos); else { const n = Math.max(0, Math.min(STOPS.length - 2, Math.floor(cur))), far = Math.abs(cur - pos), top = Math.min(1.25, 1500 / way.legs[n]) * (1 + Math.max(0, far - 1) * 1.5) * 2 / 7;
       const x = clamp(cur - pos, -top, top), to = cur - x, j = vel + 7 * x, f = Math.exp(-7 * dt); cur = to + (x + j * dt) * f; vel = (vel - 7 * j * dt) * f; }   // a soft spring: a turn of the wheel never jerks the camera, and a long way takes its time
     sx += (mx - sx) * .05; sy += (my - sy) * .05;
-    pt(eye, cur, e); pt(turn, cur, ang); const t = U.uT.value;
+    pt(way.eye, cur, e); pt(way.turn, cur, ang); const t = U.uT.value;
     // First seconds: come in low over the lake.
     const fly = 1 - smooth(clamp((now - t0) / 4200)), first = calm ? 0 : fly * clamp(1 - cur * 3); e.z += first * 760; e.y -= first * 26;
     // The last tram: it drives as far as you scroll, the camera hangs behind it.
     if (cur > 4.3 && cur < 5.9) { if (!calm) roll = Math.min(roll + dt * 11, 900); } else roll = 0;
     const sL = 420 + (Math.min(cur, 5) - 4.5) * 800 + up(cur, 5, 5.5) * 60 + roll, chase = calm ? up(cur, 4.6, 5) * (1 - up(cur, 5.2, 5.6)) : up(cur, 4.35, 4.95) * (1 - up(cur, 5.02, 5.9));
-    if (chase > 0) { t14.get(sL, head); back.set(0, 0, 0); for (let k = 0; k < 12; k++) back.add(t14.get(sL - 105 - k * 10, pA)); back.multiplyScalar(1 / 12); back.y += 27; front.set(0, 0, 0); for (let k = 0; k < 12; k++) front.add(t14.get(sL - 24 + k * 10, pA)); front.multiplyScalar(1 / 12); front.y += 9;
+    if (chase > 0) { t14.get(sL, head); back.set(0, 0, 0); for (let k = 0; k < 12; k++) back.add(t14.get(sL - (upright ? 74 : 105) - k * 10, pA)); back.multiplyScalar(1 / 12); back.y += upright ? 22 : 27; front.set(0, 0, 0); for (let k = 0; k < 12; k++) front.add(t14.get(sL - 24 + k * 10, pA)); front.multiplyScalar(1 / 12); front.y += 9;
       const x = front.x - back.x, y = front.y - back.y, z = front.z - back.z; let a = Math.atan2(x, -z); while (a - ang.x > Math.PI) a -= 2 * Math.PI; while (a - ang.x < -Math.PI) a += 2 * Math.PI;
       e.lerp(back, chase); ang.x += (a - ang.x) * chase; ang.y += (Math.atan2(y, Math.hypot(x, z)) - ang.y) * chase; }
     // A phone sees less to the sides: from the last stop turn a little towards the sun.
     // Its text is on top, so the place of interest moves into the lower half.
-    if (W < H) { ang.x -= up(cur, 6.3, 7) * .22; ang.y += .13 * up(cur, .5, 1) * (1 - up(cur, 6.2, 6.8)); }
+    if (W < H && !upright) { ang.x -= up(cur, 6.3, 7) * .22; ang.y += .13 * up(cur, .5, 1) * (1 - up(cur, 6.2, 6.8)); }
     l.set(e.x + Math.sin(ang.x) * Math.cos(ang.y) * 400, e.y + Math.sin(ang.y) * 400, e.z - Math.cos(ang.x) * Math.cos(ang.y) * 400);
     // What the app does in each section happens in the city.
     U.uSnow.value = up(cur, .5, 1) * (1 - up(cur, 1.25, 1.75)); U.uHeat.value = up(cur, 5.6, 6.05) * (1 - up(cur, 6.3, 6.75)); U.uDawn.value = up(cur, 6.45, 6.95); U.uSun.value.copy(DAYSUN).lerp(DAWNSUN, up(cur, 5.8, 6.3)).normalize();
@@ -422,12 +472,12 @@ async function start() {
     off.copy(l).sub(e); const dist = off.length(); e.x += sx * dist * .10 * -off.z / dist; e.z += sx * dist * .10 * off.x / dist; e.y += -sy * dist * .05 + (calm ? 0 : Math.sin(now / 2600) * 2.2);
     cam.position.copy(e); cam.lookAt(l);
     // The city sits beside the text on a wide screen, below it on a phone.
-    const bi = STICKERS.findIndex(s => s[0] === "brunne"); const ti = clamp(Math.round(cur), 0, secs.length - 2), at = cur > 6.55 ? endH : parts[ti].txt; if (count % 8 === 1) tb = at?.getBoundingClientRect();
+    const bi = STICKERS.findIndex(s => s[0] === "brunne"); const ti = clamp(Math.round(cur), 0, secs.length - 2), at = cur > 6.55 ? endH : upright ? parts[ti].head : parts[ti].txt; if (count % 8 === 1) tb = at?.getBoundingClientRect();
     for (const s of stk) { const u = s.userData, d = s.position.distanceTo(e), want = s === stk[bi] && cur > 1.9 && cur < 2.5 ? 1.35 : d < (cur > 6.7 ? 1500 : 1000) && d > 90 && chase < .5 && U.uHeat.value < .3 && U.uGrow.value > .9 && !hides(s.position, tb, u.on ? 0 : 40) ? 1 : 0; u.on = want > 0;
       u.v += (want - u.k) * 90 * dt; u.v *= Math.exp(-dt * 9); u.k = clamp(u.k + u.v * dt, 0, 1.3); if (calm) u.k = want;
-      s.visible = u.k > .01; const sc = clamp(d * .15, 40, 190) * u.k; s.scale.set(sc, sc, 1); s.position.y = u.y + sc * .12 + (calm ? 0 : Math.sin(now / 900 + u.r * 40) * 1.6); s.material.rotation = u.r; }
+      s.visible = u.k > .01; const sc = (upright ? clamp(d * .205, 40, 210) : clamp(d * .15, 40, 190)) * u.k; s.scale.set(sc, sc, 1); s.position.y = u.y + sc * .12 + (calm ? 0 : Math.sin(now / 900 + u.r * 40) * 1.6); s.material.rotation = u.r; }
     const reach = 2100 + e.y * 2.2, fine = (small ? 620 : 900) * [1, .75, .55][level];
-    for (const b of city.blocks) { const s = b.near.geometry.boundingSphere, d = s.center.distanceTo(e) - s.radius; b.near.visible = d < fine; b.far.visible = d >= fine && d < reach; }
+    for (const b of city.blocks) { const d = b.ball.center.distanceTo(e) - b.ball.radius, n = d < fine; if (n && !b.near) b.make(); if (b.near) b.near.visible = n; b.far.visible = !n && d < reach; }
     renderer.render(scene, cam); tag(); if (!canvas.classList.contains("on") && !renderer.getContext().isContextLost()) canvas.classList.add("on");
   }
   // Tap a sticker: it jumps and says what it stands for.
@@ -441,11 +491,13 @@ async function start() {
   let shown = 0;
   const loop = t => { if (document.hidden || scrollY >= allTop) { last = t; return; } const rest = Math.abs(pos - cur) < .0005 && Math.abs(vel) < .001 && (cur < 4.3 || cur > 5.9) && t - t0 > 6000; if (rest && t - shown < 30) return; shown = t; frame(t); };
   // Everything goes to the graphics chip before the flight begins: a house or a sticker that arrives on the way costs a jerk.
-  const seenBefore = []; scene.traverse(o => { seenBefore.push([o, o.visible, o.frustumCulled]); o.frustumCulled = false; }); const step = () => new Promise(r => { document.hidden ? setTimeout(r, 16) : requestAnimationFrame(r); });
-  renderer.setSize(32, 32, false); cam.updateMatrixWorld(); for (const b of city.blocks) b.near.visible = b.far.visible = false;
+  { const v = new THREE.Vector3(), eyes = []; for (let i = 0; i <= 140; i++) eyes.push(way.eye.getPoint(i / 140).clone()); for (let q = 0; q < t14.L; q += 80) if (q < 1700) eyes.push(t14.get(q, v).clone());
+    for (const b of city.blocks) if (eyes.some(p => p.distanceTo(b.ball.center) - b.ball.radius < (small ? 620 : 900) + 40)) b.make(); }
+  const seenBefore = []; scene.traverse(o => { seenBefore.push([o, o.visible, o.frustumCulled]); o.frustumCulled = false; }); const show = (b, v) => { b.far.visible = v; if (b.near) b.near.visible = v; }, step = () => new Promise(r => { document.hidden ? setTimeout(r, 16) : requestAnimationFrame(r); });
+  renderer.setSize(32, 32, false); cam.updateMatrixWorld(); for (const b of city.blocks) show(b, false);
   await renderer.compileAsync(scene, cam).catch(() => {});
   scene.traverse(o => { if (o.parent !== city) o.visible = true; }); renderer.render(scene, cam); for (const c of scene.children) c.visible = c === city;
-  for (let i = 0; i < city.blocks.length; i += 6) { const some = city.blocks.slice(i, i + 6); for (const b of some) b.near.visible = b.far.visible = true; renderer.render(scene, cam); for (const b of some) b.near.visible = b.far.visible = false; await step(); }
+  for (let i = 0; i < city.blocks.length; i += small ? 3 : 6) { const some = city.blocks.slice(i, i + (small ? 3 : 6)); for (const b of some) show(b, true); renderer.render(scene, cam); for (const b of some) show(b, false); await step(); }
   for (const [o, v, f] of seenBefore) { o.visible = v; o.frustumCulled = f; } W = 0; size(); t0 = last = performance.now(); cur = pos;
   renderer.setAnimationLoop(loop);
 }
