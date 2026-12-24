@@ -42,15 +42,16 @@ nav .mark{width:88px}
 main{position:relative;z-index:2;overflow-x:clip}
 section{position:relative;min-height:230lvh}
 .pin{position:sticky;top:0;height:100svh;padding:0 var(--g);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;
-  gap:4vw;opacity:var(--o,1);visibility:var(--v,visible)}
+  gap:4vw}
+.txt,.pic{will-change:transform}
 .pin::before{content:"";position:absolute;inset:-22svh 0;-webkit-mask:linear-gradient(transparent,#000 22svh,#000 calc(100% - 22svh),transparent);mask:linear-gradient(transparent,#000 22svh,#000 calc(100% - 22svh),transparent);z-index:-1;background:linear-gradient(90deg,rgba(var(--shade,22,45,136),var(--sa,.72)),rgba(var(--shade,22,45,136),calc(var(--sa,.72)*.6)) 38%,rgba(var(--shade,22,45,136),0) 66%)}
 #start .pin::before{inset:0 0 -22svh;-webkit-mask:linear-gradient(#000 calc(100% - 22svh),transparent);mask:linear-gradient(#000 calc(100% - 22svh),transparent);background:linear-gradient(0deg,rgba(var(--shade,22,45,136),.78),rgba(var(--shade,22,45,136),0) 52%)}
-.txt{transform:translateY(calc(var(--p,0)*-46px));text-shadow:0 2px 26px rgba(var(--shade,22,45,136),.6)}
+.txt{text-shadow:0 2px 26px rgba(var(--shade,22,45,136),.6)}
 h1{font-size:clamp(76px,12.4vw,218px)}
 h2{font-size:clamp(60px,8.6vw,150px)}
 .txt p{font-weight:600;font-size:clamp(18px,1.6vw,24px);line-height:1.35;max-width:27em;margin-top:.9em}
 .txt .btn{margin-top:28px}
-.pic{justify-self:center;transform:translateY(calc(var(--p,0)*-90px)) rotate(calc(var(--p,0)*-3deg))}
+.pic{justify-self:center}
 .pic .phone{height:min(80svh,760px)}
 #start{min-height:190lvh}
 #start .pin{grid-template-columns:1fr;align-items:end;padding-bottom:max(6svh,34px)}
@@ -77,7 +78,7 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
   .pin::before{background:linear-gradient(180deg,rgba(var(--shade,22,45,136),var(--sa,.72)) 24%,rgba(var(--shade,22,45,136),0) 58%)}
   .pin{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:20px;padding-top:max(92px,calc(env(safe-area-inset-top) + 74px))}
   #start .pin{grid-template-rows:1fr;padding-top:0}
-  .pic{align-self:start;transform:translateY(calc(var(--q,0)*72svh)) rotate(calc(var(--p,0)*-3deg))}.pic .phone{height:auto;width:min(56vw,340px,36svh);margin-top:6svh}
+  .pic{align-self:start}.pic .phone{height:auto;width:min(56vw,340px,36svh);margin-top:6svh}
   #deck{height:auto;width:min(58vw,340px,42svh);margin:4svh 10vw 0 0}
   h1{font-size:min(25vw,15.4svh)}h2{font-size:min(17.5vw,10svh)}
   .txt p{font-size:18px}
@@ -106,19 +107,19 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
     <div class="pic"><div class="phone"><img src="home/shots/huet-morge.webp" alt="Hüt i de App: 9 Zentimeter Schnee, schlittle am Üetliberg"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>De nächst Brunne isch 4 Minute wäg.</h2>
     <p>Kafis, WC, Velopumpe, Ussichte: alles uf de Charte. De Kompass zeigt dir de Wäg.</p></div>
-    <div class="pic"><div class="phone"><img loading="lazy" src="home/shots/kompass.webp" alt="Kompass i de App: 290 Meter zum Brunne uf em Lindenhof"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/kompass.webp" alt="Kompass i de App: 290 Meter zum Brunne uf em Lindenhof"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>Tram, Velo oder z&nbsp;Fuess?</h2>
     <p>Säg, wo du ane wotsch. Du gsehsch uf ein Blick, was zerscht da isch.</p></div>
-    <div class="pic"><div class="phone"><img loading="lazy" src="home/shots/verbindig.webp" alt="Verbindig zum Irchelpark i de App"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/verbindig.webp" alt="Verbindig zum Irchelpark i de App"></div></div></div></section>
   <section id="lang"><div class="pin"><div class="txt"><h2>Jede Abig öppis los.</h2>
     <p>Rap, Oper, Flohmi, Comedy: jedi Szene hett ihre eigene Look. Merk der, was dir gfallt.</p></div>
     <div class="pic"><div id="deck"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>S letschte Tram fahrt nöd ohni dich.</h2>
     <p>züri.app erinneret dich rechtziitig. So chunsch au spat no hei.</p></div>
-    <div class="pic"><div class="phone"><img loading="lazy" src="home/shots/huet-nacht.webp" alt="Letschts Tram hei: 23:59 ab Wiedikon"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/huet-nacht.webp" alt="Letschts Tram hei: 23:59 ab Wiedikon"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>Wo bisch scho überall gsi?</h2>
     <p>Mis Züri baut dini eigeni Stadt. Je meh du amene Ort bisch, desto höcher wird de Turm. Das bliibt uf dim iPhone.</p></div>
-    <div class="pic"><div class="phone"><img loading="lazy" src="home/shots/stadt-3d.webp" alt="Mis Züri: 26 vo 34 Quartier"></div></div></div></section>
+    <div class="pic"><div class="phone"><img decoding="async" src="home/shots/stadt-3d.webp" alt="Mis Züri: 26 vo 34 Quartier"></div></div></div></section>
   <section id="end"><div class="last"><h2>Chum, mir gönd use.</h2><p class="gross">züri.app chunnt bald in App Store.</p></div>
     <div id="all"><h2>Alles, was d Stadt cha.</h2><ul>
       <li><img src="home/stickers/gedeck.svg" width="76" height="76" alt="" loading="lazy"><span><b>Günstigs Esse</b>Zmittag bis 12 Franke, au i de Mensa.</span></li>
