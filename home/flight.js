@@ -303,10 +303,11 @@ const smooth = x => x * x * (3 - 2 * x), clamp = (x, a = 0, b = 1) => Math.min(b
 // Sizes are read once per layout, styles are written once per picture and only where something changed:
 // reading and writing in turns on every scroll event is what makes a page stutter.
 const sky = document.getElementById("sky"), all = document.getElementById("all"), was = new WeakMap();
+document.documentElement.classList.add("fly");
 const parts = secs.map((s, i) => { const day = clamp(-STOPS[i][6]);   // each text has its own fixed shade, painted once
   s.style.setProperty("--sa", (.46 + day * .28).toFixed(2)); s.style.setProperty("--shade", `${Math.round(20 + day * 2)},${Math.round(9 + day * 36)},${Math.round(41 + day * 95)}`);
   return {s, pin: s.firstElementChild, txt: s.querySelector(".txt"), pic: s.querySelector(".pic"), top: 0, len: 1}; });
-let pos = 0, vh = 1, allTop = 1e9, ys = scrollY, pinH = 1, upright = false, ticking = 0, textAt = 0;
+let pos = 0, vh = 1, allTop = 1e9, ys = scrollY, yv = 0, pinH = 1, upright = false, ticking = 0, textAt = 0;
 const put = (el, k, v) => { let m = was.get(el); if (!m) was.set(el, m = {}); if (m[k] !== v) { m[k] = v; el.style[k] = v; } };
 function layout() {
   vh = sky.clientHeight; pinH = parts[0].pin.clientHeight; upright = matchMedia("(max-width:900px) and (orientation:portrait)").matches;
@@ -323,7 +324,9 @@ function text(y) {
   for (let i = 0; i < parts.length - 1; i++) {
     const o = parts[i], p = (y - o.top) / o.len, a = Math.min(i ? clamp((p + .52) / .30) : 1, clamp((1.36 - p) / .26)), on = a > 0, m = clamp(p, -.6, 1.4) - .5;
     put(o.pin, "visibility", on ? "visible" : "hidden"); if (!on) continue;
-    put(o.pin, "opacity", a.toFixed(3)); put(o.txt, "transform", `translate3d(0,${(m * -46).toFixed(2)}px,0)`);
+    // The whole overlay is placed here, in the same picture as the city: the browser's own scrolling runs on
+    // another clock, and the two together make text and phone tremble.
+    put(o.pin, "opacity", a.toFixed(3)); put(o.pin, "transform", `translate3d(0,${(y < o.top ? o.top - y : Math.min(0, o.top + o.len - y)).toFixed(2)}px,0)`); put(o.txt, "transform", `translate3d(0,${(m * -46).toFixed(2)}px,0)`);
     if (o.pic) put(o.pic, "transform", `translate3d(0,${(upright ? (1 - smooth(clamp((p - .02) / .20))) * .72 * pinH : m * -90).toFixed(2)}px,0) rotate(${(m * -3).toFixed(3)}deg)`);
     if (o.s.id === "lang") { const k = clamp(Math.floor((p - .12) * 9), 0, cards.length - 2); if (deck.k !== k) { deck.k = k; deck.style.setProperty("--k", k); cards.forEach((c, j) => c.classList.toggle("gone", j < k)); } }
   }
@@ -331,11 +334,12 @@ function text(y) {
 }
 function tick(now) {
   const y = scrollY, dt = Math.min(.05, Math.max(0, now - textAt) / 1000); textAt = now; pos = place(y);
-  ys = calm || Math.abs(y - ys) > vh * 2 ? y : ys + (y - ys) * (1 - Math.exp(-dt * 16)); if (Math.abs(y - ys) < .3) ys = y;
+  if (calm || Math.abs(y - ys) > vh * 2) { ys = y; yv = 0; } else { const x = ys - y, j = yv + 20 * x, f = Math.exp(-20 * dt); ys = y + (x + j * dt) * f; yv = (yv - 20 * j * dt) * f; if (Math.abs(ys - y) < .2 && Math.abs(yv) < 6) { ys = y; yv = 0; } }
   text(ys); ticking = ys === y ? 0 : requestAnimationFrame(tick);
 }
 function wake() { if (!ticking) { textAt = performance.now() - 16; ticking = requestAnimationFrame(tick); } }
 addEventListener("scroll", wake, {passive: true}); addEventListener("resize", layout); addEventListener("load", layout); document.fonts?.ready.then(layout);
+for (const im of document.querySelectorAll(".phone img,#deck img")) im.decode?.().catch(() => {});
 new ResizeObserver(layout).observe(document.querySelector("main")); layout();
 
 canvas.addEventListener("webglcontextlost", () => canvas.classList.remove("on"));
@@ -381,7 +385,7 @@ async function start() {
   size(); addEventListener("resize", size);
   let roll = 0, vel = 0, pace = 16, seen = 0, count = 0, tb = null, tag = () => {}, cur = pos, last = performance.now(), t0 = last, mx = 0, my = 0, sx = 0, sy = 0; const e = new THREE.Vector3(), l = new THREE.Vector3(), off = new THREE.Vector3();
   if (matchMedia("(hover:hover)").matches && !calm) addEventListener("pointermove", ev => { mx = ev.clientX / innerWidth - .5; my = ev.clientY / innerHeight - .5; });
-  const q = new THREE.Vector3(), hides = (p, b) => { if (!b) return false; q.copy(p).project(cam); const x = (q.x + 1) / 2 * W, y = (1 - q.y) / 2 * H, m = small ? 26 : 56;
+  const q = new THREE.Vector3(), hides = (p, b, more) => { if (!b) return false; q.copy(p).project(cam); const x = (q.x + 1) / 2 * W, y = (1 - q.y) / 2 * H, m = (small ? 26 : 56) + more;
     return q.z < 1 && x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m; };
   const endH = document.querySelector("#end .last h2");
   function frame(now) {
@@ -419,7 +423,7 @@ async function start() {
     cam.position.copy(e); cam.lookAt(l);
     // The city sits beside the text on a wide screen, below it on a phone.
     const bi = STICKERS.findIndex(s => s[0] === "brunne"); const ti = clamp(Math.round(cur), 0, secs.length - 2), at = cur > 6.55 ? endH : parts[ti].txt; if (count % 8 === 1) tb = at?.getBoundingClientRect();
-    for (const s of stk) { const u = s.userData, d = s.position.distanceTo(e), want = s === stk[bi] && cur > 1.9 && cur < 2.5 ? 1.35 : d < (cur > 6.7 ? 1500 : 1000) && d > 90 && chase < .5 && U.uHeat.value < .3 && U.uGrow.value > .9 && !hides(s.position, tb) ? 1 : 0;
+    for (const s of stk) { const u = s.userData, d = s.position.distanceTo(e), want = s === stk[bi] && cur > 1.9 && cur < 2.5 ? 1.35 : d < (cur > 6.7 ? 1500 : 1000) && d > 90 && chase < .5 && U.uHeat.value < .3 && U.uGrow.value > .9 && !hides(s.position, tb, u.on ? 0 : 40) ? 1 : 0; u.on = want > 0;
       u.v += (want - u.k) * 90 * dt; u.v *= Math.exp(-dt * 9); u.k = clamp(u.k + u.v * dt, 0, 1.3); if (calm) u.k = want;
       s.visible = u.k > .01; const sc = clamp(d * .15, 40, 190) * u.k; s.scale.set(sc, sc, 1); s.position.y = u.y + sc * .12 + (calm ? 0 : Math.sin(now / 900 + u.r * 40) * 1.6); s.material.rotation = u.r; }
     const reach = 2100 + e.y * 2.2, fine = (small ? 620 : 900) * [1, .75, .55][level];

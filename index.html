@@ -43,6 +43,8 @@ main{position:relative;z-index:2;overflow-x:clip}
 section{position:relative;min-height:230lvh}
 .pin{position:sticky;top:0;height:100svh;padding:0 var(--g);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;
   gap:4vw}
+.fly .pin{position:fixed;left:0;right:0;will-change:transform,opacity}
+.fly #start{z-index:auto}.fly #end{z-index:1}
 .txt,.pic{will-change:transform}
 .pin::before{content:"";position:absolute;inset:-22svh 0;-webkit-mask:linear-gradient(transparent,#000 22svh,#000 calc(100% - 22svh),transparent);mask:linear-gradient(transparent,#000 22svh,#000 calc(100% - 22svh),transparent);z-index:-1;background:linear-gradient(90deg,rgba(var(--shade,22,45,136),var(--sa,.72)),rgba(var(--shade,22,45,136),calc(var(--sa,.72)*.6)) 38%,rgba(var(--shade,22,45,136),0) 66%)}
 #start .pin::before{inset:0 0 -22svh;-webkit-mask:linear-gradient(#000 calc(100% - 22svh),transparent);mask:linear-gradient(#000 calc(100% - 22svh),transparent);background:linear-gradient(0deg,rgba(var(--shade,22,45,136),.78),rgba(var(--shade,22,45,136),0) 52%)}
@@ -61,7 +63,7 @@ h2{font-size:clamp(60px,8.6vw,150px)}
 @keyframes h{60%,100%{transform:translateY(14px);opacity:0}}
 #deck{position:relative;height:min(66svh,600px);aspect-ratio:480/750}
 #deck img{position:absolute;inset:0;width:100%;height:100%;border-radius:32px;box-shadow:0 20px 44px -14px #000b;
-  transform:translate(calc((var(--i) - var(--k,0))*4.2%),calc((var(--i) - var(--k,0))*-.6%)) rotate(calc((var(--i) - var(--k,0))*2.1deg));transition:transform .45s cubic-bezier(.2,.9,.3,1),opacity .3s;z-index:calc(20 - var(--i))}
+  transform:translate(calc((var(--i) - var(--k,0))*4.2%),calc((var(--i) - var(--k,0))*-.6%)) rotate(calc((var(--i) - var(--k,0))*2.1deg));transition:transform .45s cubic-bezier(.2,.9,.3,1),opacity .3s;z-index:calc(20 - var(--i));will-change:transform,opacity}
 #deck img.gone{transform:translate(-130%,8%) rotate(-24deg);opacity:0}
 #end{min-height:0}
 #end .last{min-height:100svh;padding:16svh var(--g) 9svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
