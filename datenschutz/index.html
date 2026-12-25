@@ -31,7 +31,7 @@ hr{border:0;border-top:1px solid var(--line);margin:56px 0}
 <a class="home" href="../">← züri.app</a>
 <article id="de" lang="de-CH">
 <h1>Datenschutz</h1>
-<p class="meta">Stand: 24. Dezember 2026</p>
+<p class="meta">Stand: 25. Dezember 2026</p>
 <p class="lang"><a href="#en">English version below</a></p>
 
 <p>«züri.app» ist eine iPhone-App für die Stadt Zürich (Karte, Orte, Veranstaltungen, ÖV, Wetter). Wir sammeln so wenig wie möglich: Es gibt <strong>kein Konto, kein Login, keine Werbung, kein Tracking</strong> und keine Werbe-SDKs. Für eine anonyme Nutzungsstatistik nutzen wir TelemetryDeck (siehe unten); du kannst sie abschalten. Wir verkaufen keine Daten.</p>
@@ -44,19 +44,22 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <ul>
   <li>«Gmerkt» (gespeicherte Orte und Events), deine Einstellungen und die Stadtdaten werden nur lokal auf deinem iPhone gespeichert (auch für die Widgets). Löschst du die App, sind sie weg.</li>
   <li>Distanzen, Gehminuten, «offen jetzt», Suche und Sortierung berechnet die App auf dem Gerät.</li>
+  <li>Deine Antworten beim ersten Start bleiben auf dem iPhone. Die App wählt damit aus, was sie dir zeigt. In die anonyme Statistik gehen nur die drei Angaben, die unten stehen.</li>
+  <li>Erinnerungen (letzte Verbindung, gemerkte Anlässe, Wochenende) plant das iPhone selbst. Unser Server erfährt nicht, was du gemerkt hast.</li>
 </ul>
 
 <h2>Standort</h2>
 <ul>
   <li>Der Standort ist freiwillig. Die App fragt ihn ab, während du sie benutzt; im Hintergrund nur, wenn du das für die letzte Verbindung oder für «Mis Züri» erlaubst (siehe unten). Die App funktioniert auch ohne.</li>
   <li>Die App nutzt ihn auf dem Gerät für die Karte und für Distanzen. Wege werden nicht aufgezeichnet, und gespeichert wird nur, was unter «Mis Züri» steht.</li>
-  <li><strong>Letzte Verbindung:</strong> Mit deinem Ja prüft die App auch im Hintergrund auf deinem iPhone, ob du noch nicht zu Hause bist, und erinnert dich an die letzte Verbindung. Dein Standort bleibt dafür auf dem Gerät; der Fahrplan bekommt nur die Nummern von zwei Haltestellen. Ausschalten: unter «Ich» → «Mitteilige».</li>
+  <li><strong>Letzte Verbindung:</strong> Mit deinem Ja prüft die App auch im Hintergrund auf deinem iPhone, ob du noch nicht zu Hause bist, und erinnert dich an die letzte Verbindung. Dein Standort bleibt dafür auf dem Gerät; der Fahrplan bekommt nur die Nummern von zwei Haltestellen. Ausschalten: unter «Ich» → «Meld dich».</li>
   <li><strong>Mis Züri:</strong> Schaltest du Mis Züri ein, speichert die App auf deinem iPhone, in welchen Feldern von etwa 100&nbsp;m und in welchen deiner Stammlokale du an welchem Tag warst, mit «Au im Hintergrund» auch dann, wenn die App geschlossen ist (iOS meldet dann nur längere Aufenthalte und grössere Ortswechsel). Uhrzeiten und Wege werden nicht gespeichert, und nichts davon verlässt dein iPhone. Ausschalten und löschen: in Mis Züri.</li>
-  <li><strong>Ausnahme Verbindungssuche:</strong> Wenn du eine ÖV-Verbindung zu einem Ziel suchst, sendet die App deinen Startpunkt auf etwa 50&nbsp;m gerundet und das Ziel an unseren Server, der die Anfrage an den Fahrplandienst <a href="https://transport.opendata.ch">transport.opendata.ch</a> weiterleitet. Wir protokollieren diese Koordinaten nicht; die Antwort wird höchstens rund eine Minute zwischengespeichert. Für Abfahrten sendet die App nur Haltestellennummern.</li>
+  <li><strong>Ausnahme Verbindungssuche:</strong> Wenn du eine ÖV-Verbindung zu einem Ziel suchst, sendet die App deinen Startpunkt auf etwa 50&nbsp;m gerundet und das Ziel an unseren Server, der die Anfrage an den Fahrplandienst <a href="https://transport.opendata.ch">transport.opendata.ch</a> weiterleitet. Wir protokollieren diese Koordinaten nicht; die Antwort bleibt kurz zwischengespeichert, höchstens rund eine Viertelstunde. Für Abfahrten sendet die App nur Haltestellennummern.</li>
+  <li><strong>Ausnahme Fuss- und Veloweg:</strong> Zeigt dir die App den Weg zu einem Ziel, fragt sie Apple Karten danach. Dafür erhält Apple deinen Standort als Start und das Ziel. Unser Server bekommt davon nichts.</li>
 </ul>
 
 <h2>Karte (Mapbox)</h2>
-<p>Die Karte stammt von Mapbox Inc. (USA). Beim Laden der Karte erhält Mapbox technisch bedingt deine IP-Adresse und Angaben zum Gerät. Hast du den Standort erlaubt, sammelt das Mapbox-SDK zudem anonymisierte Nutzungs- und Standortstatistiken. Diese Statistik kannst du jederzeit abschalten: in der App unter «Ich» → «Standort» → «Statistik für Mapbox», bei der Standort-Abfrage oder über das (i) auf der Karte. Siehe die <a href="https://www.mapbox.com/legal/privacy">Datenschutzerklärung von Mapbox</a>.</p>
+<p>Die Karte stammt von Mapbox Inc. (USA). Beim Laden der Karte erhält Mapbox technisch bedingt deine IP-Adresse und Angaben zum Gerät. Hast du den Standort erlaubt, sammelt das Mapbox-SDK zudem anonymisierte Nutzungs- und Standortstatistiken. Diese Statistik kannst du jederzeit abschalten: in der App unter «Ich» → «Statistik» → «Statistik für Mapbox», bei der Standort-Abfrage oder über das (i) auf der Karte. Siehe die <a href="https://www.mapbox.com/legal/privacy">Datenschutzerklärung von Mapbox</a>.</p>
 
 <h2>«Meld din Alass»</h2>
 <p>Über das Formular unter <a href="../melde/">züri.app/melde</a> können Veranstalter einen Anlass melden. Gespeichert werden nur die Angaben zum Anlass (Titel, Zeit, Ort, Link, Beschreibung, Name der Crew); wir fragen weder Namen noch E-Mail. Die Angaben gehen an unseren Server bei Supabase (Zürich); die Adresse wird für die Karte an die Adresssuche von swisstopo geschickt. Wir speichern weder deine IP-Adresse noch den Inhalt der Anfrage in eigenen Protokollen; der Hoster kann die IP-Adresse kurzzeitig in Server-Protokollen speichern. Jede Meldung wird geprüft, bevor sie in der App erscheint.</p>
@@ -67,13 +70,17 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <h2>Adresssuche (Apple)</h2>
 <p>Suchst du nach einer Adresse, wird der eingegebene Text über Apple MapKit an Apple gesendet. Es gilt die <a href="https://www.apple.com/legal/privacy/">Datenschutzrichtlinie von Apple</a>. Öffnest du einen Ort in Apple Karten, Google Maps, SBB oder ZVV, gelten deren Bestimmungen.</p>
 
+<h2>Hörproben und Trailer</h2>
+<p>Bei manchen Konzerten kannst du eine kurze Hörprobe abspielen, bei Filmen einen Trailer. Erst wenn du auf Abspielen tippst, lädt die App die Hörprobe von Apple Music oder den Trailer von YouTube (Google). Apple oder Google erhalten dabei technisch bedingt deine IP-Adresse und Angaben zum Gerät. YouTube läuft im erweiterten Datenschutzmodus, und Cookies bleiben nicht auf dem iPhone. Es gelten die Datenschutzerklärungen von <a href="https://www.apple.com/legal/privacy/">Apple</a> und <a href="https://policies.google.com/privacy">Google</a>.</p>
+
 <h2>Anonyme Nutzungsstatistik (TelemetryDeck)</h2>
 <p>Damit wir wissen, was in der App nützt und was nicht, sendet die App anonyme Nutzungssignale an TelemetryDeck (TelemetryDeck GmbH, Deutschland; Server in der EU). Ein Signal sagt zum Beispiel «Karte geöffnet», «Karte ‹Wätter› angetippt» oder «Suche ohne Treffer».</p>
 <ul>
   <li>Mitgesendet werden die App-Version und allgemeine Angaben zum Gerät (Modell, iOS-Version, Sprache, Region, Zeitzone, Textgrösse, Dunkelmodus) sowie eine Kennung pro Installation, die auf dem iPhone und nochmals bei TelemetryDeck verschlüsselt (gehasht) wird. Wir und TelemetryDeck können daraus nicht auf dich schliessen. IP-Adressen werden nicht gespeichert.</li>
   <li><strong>Nie gesendet</strong> werden dein Standort oder etwas, das daraus abgeleitet ist, dein Suchtext, welche Orte, Veranstaltungen oder Haltestellen du anschaust, was in «Gmerkt» oder «Mis Züri» steht, Name oder E-Mail. Bei Orten und Veranstaltungen geht höchstens die Art mit (z.&nbsp;B. «Kafi» oder «Konzert»), bei «Gmerkt» nur, dass etwas gemerkt wurde.</li>
   <li>Die Daten werden nicht mit anderen Daten verknüpft, nicht für Werbung genutzt und nicht verkauft.</li>
-  <li>Abschalten: in der App unter «Ich» → «Aunymi Statistik für Züri». Danach sendet die App keine Signale mehr.</li>
+  <li>Beantwortest du beim ersten Start die Fragen, gehen drei Angaben als feste Werte mit: deine Lebensphase (z.&nbsp;B. «Studium»), deine Hochschule und welche Interessen du ein- oder ausschaltest. Alle anderen Antworten bleiben auf deinem iPhone.</li>
+  <li>Abschalten: in der App unter «Ich» → «Statistik» → «Anonymi Statistik für züri.app». Danach sendet die App keine Signale mehr.</li>
 </ul>
 <p>Siehe die Datenschutzerklärung von <a href="https://telemetrydeck.com/privacy">TelemetryDeck</a>.</p>
 
@@ -96,7 +103,7 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <article id="en" lang="en">
 <h1>Privacy</h1>
-<p class="meta">Last updated: 24 December 2026</p>
+<p class="meta">Last updated: 25 December 2026</p>
 <p class="lang"><a href="#de">Deutsche Version oben</a></p>
 
 <p>“züri.app” is an iPhone app for the city of Zürich (map, places, events, public transport, weather). We collect as little as possible: there is <strong>no account, no login, no advertising, no tracking</strong> and no advertising SDK. For anonymous usage statistics we use TelemetryDeck (see below); you can turn them off. We do not sell data.</p>
@@ -109,19 +116,22 @@ Email: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <ul>
   <li>“Gmerkt” (saved places and events), your settings and the city data are stored only on your iPhone (also for the widgets). Deleting the app removes them.</li>
   <li>Distances, walking minutes, “open now”, search and sorting are computed on the device.</li>
+  <li>Your answers at the first start stay on the iPhone. The app uses them to choose what to show you. Only the three details named below go into the anonymous statistics.</li>
+  <li>Reminders (last connection, saved events, the weekend) are scheduled by the iPhone itself. Our server does not learn what you saved.</li>
 </ul>
 
 <h2>Location</h2>
 <ul>
   <li>Location is optional. The app asks for it while you use it; in the background only if you allow that for the last connection or for “Mis Züri” (see below). The app works without it.</li>
   <li>The app uses it on the device for the map and for distances. Routes are not recorded, and only what is described under “Mis Züri” is stored.</li>
-  <li><strong>Last connection:</strong> if you say yes, the app also checks in the background, on your iPhone, whether you are not home yet, and reminds you of the last connection. Your location stays on the device for this; the timetable only receives the numbers of two stops. To turn it off: “Ich” → “Mitteilige”.</li>
+  <li><strong>Last connection:</strong> if you say yes, the app also checks in the background, on your iPhone, whether you are not home yet, and reminds you of the last connection. Your location stays on the device for this; the timetable only receives the numbers of two stops. To turn it off: “Ich” → “Meld dich”.</li>
   <li><strong>Mis Züri:</strong> if you turn on Mis Züri, the app stores on your iPhone which squares of about 100&nbsp;m and which of your regular places you were in on which day, and with “Au im Hintergrund” also while the app is closed (iOS then reports only longer stays and larger changes of location). Times and routes are not stored, and none of it leaves your iPhone. To turn it off or delete it: in Mis Züri.</li>
-  <li><strong>Exception, connection search:</strong> when you look up a public-transport connection to a destination, the app sends your starting point rounded to about 50&nbsp;m and the destination to our server, which forwards the request to the timetable service <a href="https://transport.opendata.ch">transport.opendata.ch</a>. We do not log these coordinates; the answer is cached for about one minute at most. For departures the app sends stop numbers only.</li>
+  <li><strong>Exception, connection search:</strong> when you look up a public-transport connection to a destination, the app sends your starting point rounded to about 50&nbsp;m and the destination to our server, which forwards the request to the timetable service <a href="https://transport.opendata.ch">transport.opendata.ch</a>. We do not log these coordinates; the answer is cached briefly, for about a quarter of an hour at most. For departures the app sends stop numbers only.</li>
+  <li><strong>Exception, walking and cycling routes:</strong> when the app shows you the way to a destination, it asks Apple Maps for it. Apple then receives your location as the start, and the destination. Our server gets none of this.</li>
 </ul>
 
 <h2>Map (Mapbox)</h2>
-<p>The map is provided by Mapbox Inc. (USA). Loading the map necessarily gives Mapbox your IP address and device information. If you allow location, the Mapbox SDK also collects anonymised usage and location statistics. You can turn these statistics off at any time: in the app under “Ich” → “Standort” → “Statistik für Mapbox”, in the location prompt, or via the (i) on the map. See <a href="https://www.mapbox.com/legal/privacy">Mapbox’s privacy policy</a>.</p>
+<p>The map is provided by Mapbox Inc. (USA). Loading the map necessarily gives Mapbox your IP address and device information. If you allow location, the Mapbox SDK also collects anonymised usage and location statistics. You can turn these statistics off at any time: in the app under “Ich” → “Statistik” → “Statistik für Mapbox”, in the location prompt, or via the (i) on the map. See <a href="https://www.mapbox.com/legal/privacy">Mapbox’s privacy policy</a>.</p>
 
 <h2>«Meld din Alass» (submit an event)</h2>
 <p>Organisers can submit an event with the form at <a href="../melde/">züri.app/melde</a>. We store only the event's details (title, time, place, link, description, the crew's name) and ask for no name or e-mail. The details go to our server at Supabase (Zürich); the address is sent to swisstopo's address search for the map. We keep neither your IP address nor the request content in logs of our own; the host may keep the IP address briefly in server logs. Every submission is reviewed before it appears in the app.</p>
@@ -132,13 +142,17 @@ Email: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <h2>Address search (Apple)</h2>
 <p>When you search for an address, the text you type is sent to Apple via Apple MapKit. <a href="https://www.apple.com/legal/privacy/">Apple’s privacy policy</a> applies. If you open a place in Apple Maps, Google Maps, SBB or ZVV, their terms apply.</p>
 
+<h2>Sound samples and trailers</h2>
+<p>For some concerts you can play a short sound sample, for films a trailer. Only when you tap play does the app load the sample from Apple Music or the trailer from YouTube (Google). This necessarily gives Apple or Google your IP address and device information. YouTube runs in its privacy-enhanced mode, and no cookies stay on the iPhone. The privacy policies of <a href="https://www.apple.com/legal/privacy/">Apple</a> and <a href="https://policies.google.com/privacy">Google</a> apply.</p>
+
 <h2>Anonymous usage statistics (TelemetryDeck)</h2>
 <p>So that we know what in the app helps and what does not, the app sends anonymous usage signals to TelemetryDeck (TelemetryDeck GmbH, Germany; servers in the EU). A signal says, for example, “map opened”, “card ‘Wätter’ tapped” or “search without result”.</p>
 <ul>
   <li>Sent along are the app version and general device details (model, iOS version, language, region, time zone, text size, dark mode) and an identifier per installation that is hashed on the iPhone and again at TelemetryDeck. Neither we nor TelemetryDeck can tell from it who you are. IP addresses are not stored.</li>
   <li><strong>Never sent:</strong> your location or anything derived from it, your search text, which places, events or stops you look at, what is in “Gmerkt” or “Mis Züri”, name or email. For places and events at most the kind is sent (e.g. “café” or “concert”); for “Gmerkt” only that something was saved.</li>
   <li>The data is not combined with other data, not used for advertising and not sold.</li>
-  <li>To turn it off: in the app under “Ich” → “Aunymi Statistik für Züri”. The app then sends no more signals.</li>
+  <li>If you answer the questions at the first start, three details are sent as fixed values: your stage of life (e.g. “studying”), your university and which interests you switch on or off. All other answers stay on your iPhone.</li>
+  <li>To turn it off: in the app under “Ich” → “Statistik” → “Anonymi Statistik für züri.app”. The app then sends no more signals.</li>
 </ul>
 <p>See <a href="https://telemetrydeck.com/privacy">TelemetryDeck’s privacy policy</a>.</p>
 
