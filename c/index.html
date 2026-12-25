@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>En Stempel nur für dich · züri.app</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:site_name" content="züri.app">
+<meta property="og:title" content="En Stempel nur für dich">
+<meta property="og:description" content="Du bisch vo Aafang aa debii.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../app-icon.png">
+<link rel="stylesheet" href="../share.css?v=2">
+</head>
+<body>
+<main>
+<div class="head"><div class="wrap">
+    <a class="mark" href="../" aria-label="züri.app"><svg viewBox="0 -4 236 114" aria-hidden="true"><path d="M14 46H58L14 98H58M86 46V72A24 24 0 0 0 134 72V46M162 98V70A24 24 0 0 1 186 46H192M216 46V98" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path fill="currentColor" d="M105 15A11 11 0 1 1 83 15A11 11 0 1 1 105 15ZM137 15A11 11 0 1 1 115 15A11 11 0 1 1 137 15Z"/><circle cx="216" cy="15" r="9" fill="#FF5B14"/><circle cx="216" cy="15" r="13.5" fill="none" stroke="#FF5B14" stroke-width="2.5" stroke-dasharray="3.2 3.9"/></svg></a>
+    <p class="eyebrow" style="margin-top:44px">Vo Aafang aa debii</p>
+    <h1>En Stempel nur für dich</h1>
+</div></div>
+<div class="panel"><div class="wrap">
+  <a class="btn" id="open" href="#" hidden>I züri.app ufmache</a>
+  <a class="promo" href="https://testflight.apple.com/join/5AADvWUb"><img src="../app-icon.png" alt=""><span><b>No kei züri.app?</b><span>Hol si zerscht, denn tipp de Link im Chat nomal aa.</span></span><i>Hole</i></a>
+</div></div>
+</main>
+<script>
+// An invite, /c/#<token>. With the app installed, iOS opens it there before this page loads. The token stays
+// in the browser: what stands after # is never sent, and this page asks no server.
+var token = location.hash.slice(1);
+if (/^[A-Za-z0-9_-]{80,240}$/.test(token)) {
+  var open = document.getElementById("open");
+  open.href = "zueri://friend/" + token;
+  open.hidden = false;
+}
+</script>
+</body>
+</html>
