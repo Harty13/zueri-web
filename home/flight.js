@@ -1,6 +1,7 @@
 // Flight through Zürich. Buildings: swissBUILDINGS3D roofs, walls are built here from the roof edges.
 // Axes: x east, z south, y up, in metres, origin 2683300/1247500 (LV95), y 0 = lake level.
 import * as THREE from "three";
+import {nearby} from "./near.js";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const small = Math.min(innerWidth, innerHeight) < 761;
 const canvas = document.getElementById("gl");
@@ -334,18 +335,21 @@ document.documentElement.classList.add("fly");
 const parts = secs.map((s, i) => { const day = clamp(-STOPS[i][6]);   // each text has its own fixed shade, painted once
   s.style.setProperty("--sa", (.46 + day * .28).toFixed(2)); s.style.setProperty("--shade", `${Math.round(20 + day * 2)},${Math.round(9 + day * 36)},${Math.round(41 + day * 95)}`);
   return {s, pin: s.firstElementChild, txt: s.querySelector(".txt"), head: s.querySelector("h1,.txt h2"), note: s.querySelector(".txt p"), pic: s.querySelector(".pic"), top: 0, len: 1}; });
+// The section «Wo isch s nöchste …?» stands still for a while: `hold` is that stretch, and its text waits at 0.
+const NI = secs.findIndex(s => s.id === "near"), look = secs[NI].dataset.look;
+const prog = (o, y) => { const p = y - o.top, base = o.len - o.hold; return p < 0 ? p / base : p < o.hold ? 0 : (p - o.hold) / base; };
 let pos = 0, vh = 1, allTop = 1e9, ys = scrollY, yv = 0, pinH = 1, upright = null, ticking = 0, textAt = 0;
 const put = (el, k, v) => { let m = was.get(el); if (!m) was.set(el, m = {}); if (m[k] !== v) { m[k] = v; el.style[k] = v; } };
 function layout() {
   vh = sky.clientHeight; pinH = parts[0].pin.clientHeight; const u = matchMedia("(max-width:900px) and (orientation:portrait)").matches;
   if (u !== upright) { upright = u; for (const o of parts) for (const el of [o.pin, o.txt, o.head, o.note, o.pic]) if (el) { was.delete(el); el.style.transform = el.style.opacity = el.style.visibility = ""; } }
-  for (const o of parts) { o.top = o.s.offsetTop; o.len = Math.max(1, o.s.offsetHeight - vh); }
+  for (const o of parts) { o.top = o.s.offsetTop; o.len = Math.max(1, o.s.offsetHeight - vh); o.hold = (o.s.dataset.hold ?? 0) * vh; }
   allTop = parts.at(-1).top + all.offsetTop; wake();
 }
 function place(y) {
   let best = 0;
   const [g0, g1, share] = upright ? [.84, .40, .20] : [.68, .45, .16];
-  for (let i = 0; i < parts.length; i++) { const o = parts[i], p = (y - o.top) / o.len; if (o.top - y > vh * .5) break;
+  for (let i = 0; i < parts.length; i++) { const o = parts[i], p = prog(o, y); if (o.top - y > vh * .5) break;
     if (upright && !i) { best = smooth(clamp((p - .12) / ((o.len + vh * .5) / o.len - .12))); continue; }
     best = i === parts.length - 1 ? i : i + smooth(clamp(p / (g0 + g1))) * share + smooth(clamp((p - g0) / g1)) * (1 - share); }
   return clamp(best, 0, STOPS.length - 1);
@@ -353,7 +357,7 @@ function place(y) {
 // Upright, each section has two beats: first the city with a headline and a note, then the phone or the cards, as large as the screen allows.
 function beats(y) {
   for (let i = 0; i < parts.length - 1; i++) {
-    const o = parts[i], p = (y - o.top) / o.len, a = i ? Math.min(clamp((p + .27) / .16), clamp((1.12 - p) / .10)) : clamp((.80 - p) / .22), on = a > 0;
+    const o = parts[i], p = prog(o, y), a = i ? Math.min(clamp((p + .27) / .16), clamp((1.12 - p) / .10)) : clamp((.80 - p) / .22), on = a > 0;
     put(o.pin, "visibility", on ? "visible" : "hidden"); if (!on) continue; put(o.pin, "opacity", a.toFixed(3));
     const come = i ? 1 - smooth(clamp((p + .27) / .34)) : 0, go = i ? smooth(clamp((p - .20) / .24)) : smooth(clamp((p - .10) / .66));
     put(o.head, "transform", `translate3d(0,${(come * 70 - go * pinH * .34).toFixed(2)}px,0)`); put(o.head, "opacity", (1 - go).toFixed(3));
@@ -369,12 +373,13 @@ function text(y) {
   const late = allTop - y < 120; if (late !== text.late) document.body.classList.toggle("late", text.late = late);
   if (upright) return beats(y);
   for (let i = 0; i < parts.length - 1; i++) {
-    const o = parts[i], p = (y - o.top) / o.len, a = Math.min(i ? clamp((p + .52) / .30) : 1, clamp((1.36 - p) / .26)), on = a > 0, m = clamp(p, -.6, 1.4) - .5;
+    const o = parts[i], p = prog(o, y), a = Math.min(i ? clamp((p + .52) / .30) : 1, clamp((1.36 - p) / .26)), on = a > 0, m = clamp(p, -.6, 1.4) - .5;
     put(o.pin, "visibility", on ? "visible" : "hidden"); if (!on) continue;
     // The whole overlay is placed here, in the same picture as the city: the browser's own scrolling runs on
     // another clock, and the two together make text and phone tremble.
     put(o.pin, "opacity", a.toFixed(3)); put(o.pin, "transform", `translate3d(0,${(y < o.top ? o.top - y : Math.min(0, o.top + o.len - y)).toFixed(2)}px,0)`); put(o.txt, "transform", `translate3d(0,${(m * -46).toFixed(2)}px,0)`);
     if (o.pic) put(o.pic, "transform", `translate3d(0,${(upright ? (1 - smooth(clamp((p - .02) / .20))) * .72 * pinH : m * -90).toFixed(2)}px,0) rotate(${(m * -3).toFixed(3)}deg)`);
+    if (i === NI) { const c = smooth(clamp(p / .26)); put(o.pic, "opacity", c.toFixed(3)); put(o.pic, "transform", `translate3d(0,${((1 - c) * 90 + m * -90).toFixed(2)}px,0) rotate(${(m * -3).toFixed(3)}deg)`); }
     if (o.s.id === "lang") swipe(p, .12, 9);
   }
 }
@@ -412,11 +417,12 @@ async function start() {
   skyM.renderOrder = 0; skyM.frustumCulled = false; scene.add(skyM);
   const breathe = () => new Promise(r => setTimeout(r));   // small portions: the page answers to the finger in between
   await breathe(); const gr = ground(geo); await breathe(); const T = Object.values(geo.lines).map(P => { const t = track(P, gr.at); t.n = Math.max(1, Math.round(t.L / 900)); t.per = t.L / t.n; return t; });
-  const t14 = track(geo.l14, gr.at), t10 = track(geo.l10, gr.at), tw = track(geo.walk, gr.at), fleet = trams(T.reduce((s, t) => s + t.n, 0) + 2);
-  await breathe(); const rWalk = route(tw, [1, .88, .10], 5), r10 = route(t10, [1, .30, .69], 5), r14 = route(t14, [1, .72, .22], 1.3, false);
+  const t14 = track(geo.l14, gr.at), t10 = track(geo.l10, gr.at), fleet = trams(T.reduce((s, t) => s + t.n, 0) + 2);
+  await breathe(); const r10 = route(t10, [1, .30, .69], 5), r14 = route(t14, [1, .72, .22], 1.3, false);
   const boat = boats(geo.water), snow = flakes(), beam = beams(gr.at);
   await breathe(); const city = cityMeshes(buf); await breathe();
-  scene.add(gr.mesh, city, rails(T), fleet, trees(geo.trees, gr.at), boat, clockFaces(), rWalk, r10, r14, beam, snow);
+  scene.add(gr.mesh, city, rails(T), fleet, trees(geo.trees, gr.at), boat, clockFaces(), r10, r14, beam, snow);
+  const near = await nearby({THREE, look, scene, track, route, at: gr.at, unpack, load, canvas, section: secs[NI], upright: () => upright});
   const tex = await Promise.all(STICKERS.map(s => sticker(s[0])));
   const stk = STICKERS.map(([, x, n], i) => { const m = new THREE.SpriteMaterial({map: tex[i], transparent: true, depthWrite: false, alphaTest: .02}), s = new THREE.Sprite(m);
     s.position.set(x, gr.at(x, n), -n); s.userData = {y: gr.at(x, n) + 46 + (i * 37 % 23), k: 0, v: 0, r: (i * 53 % 17 - 8) / 45}; s.renderOrder = 7; s.scale.setScalar(.001); scene.add(s); return s; });
@@ -459,37 +465,40 @@ async function start() {
     // A phone sees less to the sides: from the last stop turn a little towards the sun.
     // Its text is on top, so the place of interest moves into the lower half.
     if (W < H && !upright) { ang.x -= up(cur, 6.3, 7) * .22; ang.y += .13 * up(cur, .5, 1) * (1 - up(cur, 6.2, 6.8)); }
+    const wn = up(cur, 1.52, 1.97) * (1 - up(cur, 2.15, 2.62)); near.camera(clamp((ys - parts[NI].top) / parts[NI].hold), wn, now / 1000, dt, e, ang, cam.fov, calm); near.gone = prog(parts[NI], ys);
+    if (wn > 0) cam.setViewOffset(W, H, -near.shift[0] * W / 2, near.shift[1] * H / 2, W, H); else if (cam.view?.enabled) cam.clearViewOffset();
     l.set(e.x + Math.sin(ang.x) * Math.cos(ang.y) * 400, e.y + Math.sin(ang.y) * 400, e.z - Math.cos(ang.x) * Math.cos(ang.y) * 400);
     // What the app does in each section happens in the city.
     U.uSnow.value = up(cur, .5, 1) * (1 - up(cur, 1.25, 1.75)); U.uHeat.value = up(cur, 5.6, 6.05) * (1 - up(cur, 6.3, 6.75)); U.uDawn.value = up(cur, 6.45, 6.95); U.uSun.value.copy(DAYSUN).lerp(DAWNSUN, up(cur, 5.8, 6.3)).normalize();
-    rWalk.u.uB.value = tw.L * up(cur, 1.55, 2.12); rWalk.u.uO.value = up(cur, 1.5, 1.6) * (1 - up(cur, 2.4, 2.75)); rWalk.u.uA.value = -99;
     r10.u.uB.value = t10.L * up(cur, 2.5, 3.14); r10.u.uO.value = up(cur, 2.45, 2.55) * (1 - up(cur, 3.35, 3.7)); r10.u.uA.value = -99;
     r14.u.uB.value = sL - 66; r14.u.uA.value = sL - 520; r14.u.uO.value = chase * .85;
     beam.tick(t, up(cur, 3.4, 4) * (1 - up(cur, 4.3, 4.7))); boat.tick(t); snow.visible = U.uSnow.value > .01; snow.material.uniforms.px.value = dpr;
     { let i = 0; T.forEach((k, j) => { for (let q = 0; q < k.n; q++) placeTram(fleet, i++, k, (t * SPEED + j * 173 + q * k.per) % k.L); }); placeTram(fleet, i++, t14, chase > .01 ? sL : -99, 1.6); placeTram(fleet, i++, t10, r10.u.uO.value > .01 ? r10.u.uB.value : -99); fleet.instanceMatrix.needsUpdate = true; }
-    const i = Math.min(STOPS.length - 2, Math.floor(cur)), night = STOPS[i][6] + (STOPS[i + 1][6] - STOPS[i][6]) * (cur - i);
+    const i = Math.min(STOPS.length - 2, Math.floor(cur)), night = STOPS[i][6] + (STOPS[i + 1][6] - STOPS[i][6]) * (cur - i) - wn * .5;
     const day = clamp(-night); U.uNight.value = clamp(night); U.uDay.value = day; [U.uTop, U.uMid, U.uHor].forEach((u, k) => night < 0 ? u.value.lerpColors(d0[k], y0[k], day) : u.value.lerpColors(d0[k], n0[k], night));
-    off.copy(l).sub(e); const dist = off.length(); e.x += sx * dist * .10 * -off.z / dist; e.z += sx * dist * .10 * off.x / dist; e.y += -sy * dist * .05 + (calm ? 0 : Math.sin(now / 2600) * 2.2);
+    off.copy(l).sub(e); const dist = off.length(); sx *= 1 - wn; sy *= 1 - wn; e.x += sx * dist * .10 * -off.z / dist; e.z += sx * dist * .10 * off.x / dist; e.y += -sy * dist * .05 + (calm ? 0 : Math.sin(now / 2600) * 2.2 * (1 - wn));
     cam.position.copy(e); cam.lookAt(l);
     // The city sits beside the text on a wide screen, below it on a phone.
-    const bi = STICKERS.findIndex(s => s[0] === "brunne"); const ti = clamp(Math.round(cur), 0, secs.length - 2), at = cur > 6.55 ? endH : upright ? parts[ti].head : parts[ti].txt; if (count % 8 === 1) tb = at?.getBoundingClientRect();
-    for (const s of stk) { const u = s.userData, d = s.position.distanceTo(e), want = s === stk[bi] && cur > 1.9 && cur < 2.5 ? 1.35 : d < (cur > 6.7 ? 1500 : 1000) && d > 90 && chase < .5 && U.uHeat.value < .3 && U.uGrow.value > .9 && !hides(s.position, tb, u.on ? 0 : 40) ? 1 : 0; u.on = want > 0;
+    const ti = clamp(Math.round(cur), 0, secs.length - 2), at = cur > 6.55 ? endH : upright ? parts[ti].head : parts[ti].txt; if (count % 8 === 1) tb = at?.getBoundingClientRect();
+    for (const s of stk) { const u = s.userData, d = s.position.distanceTo(e), want = wn > .3 ? 0 : d < (cur > 6.7 ? 1500 : 1000) && d > 90 && chase < .5 && U.uHeat.value < .3 && U.uGrow.value > .9 && !hides(s.position, tb, u.on ? 0 : 40) ? 1 : 0; u.on = want > 0;
       u.v += (want - u.k) * 90 * dt; u.v *= Math.exp(-dt * 9); u.k = clamp(u.k + u.v * dt, 0, 1.3); if (calm) u.k = want;
       s.visible = u.k > .01; const sc = (upright ? clamp(d * .205, 40, 210) : clamp(d * .15, 40, 190)) * u.k; s.scale.set(sc, sc, 1); s.position.y = u.y + sc * .12 + (calm ? 0 : Math.sin(now / 900 + u.r * 40) * 1.6); s.material.rotation = u.r; }
     const reach = 2100 + e.y * 2.2, fine = (small ? 620 : 900) * [1, .75, .55][level];
     for (const b of city.blocks) { const d = b.ball.center.distanceTo(e) - b.ball.radius, n = d < fine; if (n && !b.near) b.make(); if (b.near) b.near.visible = n; b.far.visible = !n && d < reach; }
-    renderer.render(scene, cam); tag(); if (!canvas.classList.contains("on") && !renderer.getContext().isContextLost()) canvas.classList.add("on");
+    cam.updateMatrixWorld(); near.draw(cam, dt, calm); renderer.render(scene, cam); tag(); if (!canvas.classList.contains("on") && !renderer.getContext().isContextLost()) canvas.classList.add("on");
   }
   // Tap a sticker: it jumps and says what it stands for.
   const tip = document.getElementById("tip"), ray = new THREE.Raycaster(), at2 = new THREE.Vector2(); let held = null, off2 = 0;
   const pick = ev => { if (ev.target.closest("a,button,.phone,#deck,#all,footer")) return null; at2.set(ev.clientX / W * 2 - 1, 1 - ev.clientY / H * 2); ray.setFromCamera(at2, cam); return ray.intersectObjects(stk.filter(s => s.userData.k > .5))[0]?.object ?? null; };
-  addEventListener("click", ev => { const s = pick(ev); if (!s) { held = null; tip.className = ""; return; } held = s; s.userData.v += 11; tip.textContent = NAMES[STICKERS[stk.indexOf(s)][0]]; tip.className = "on"; clearTimeout(off2); off2 = setTimeout(() => { held = null; tip.className = ""; }, 2200); });
-  if (matchMedia("(hover:hover)").matches) addEventListener("pointermove", ev => { document.documentElement.style.cursor = pick(ev) ? "pointer" : ""; });
+  addEventListener("click", ev => { const n = ev.target.closest("a,button,.phone,#deck,#all,footer") ? null : near.tap(ev.clientX, ev.clientY, cam);
+    if (n) { held = n.s ?? null; tip.className = held ? "on" : ""; if (held) { tip.textContent = n.text; clearTimeout(off2); off2 = setTimeout(() => { held = null; tip.className = ""; }, 2200); } return; }
+    const s = pick(ev); if (!s) { held = null; tip.className = ""; return; } held = s; s.userData.v += 11; tip.textContent = NAMES[STICKERS[stk.indexOf(s)][0]]; tip.className = "on"; clearTimeout(off2); off2 = setTimeout(() => { held = null; tip.className = ""; }, 2200); });
+  if (matchMedia("(hover:hover)").matches) addEventListener("pointermove", ev => { document.documentElement.style.cursor = near.on > .9 && look === "c" && !ev.target.closest("a,button,.phone") || pick(ev) ? "pointer" : ""; });
   tag = () => { if (!held) return; q.copy(held.position); q.y += held.scale.y * .56; q.project(cam); tip.style.transform = `translate(${clamp((q.x + 1) / 2 * W, 90, W - 90)}px,${(1 - q.y) / 2 * H}px) translate(-50%,-100%) rotate(-2deg)`; };
   // Nothing to draw once the yellow part covers the screen.
   // At rest 30 pictures a second are enough, but never while the camera moves.
   let shown = 0;
-  const loop = t => { if (document.hidden || scrollY >= allTop) { last = t; return; } const rest = Math.abs(pos - cur) < .0005 && Math.abs(vel) < .001 && (cur < 4.3 || cur > 5.9) && t - t0 > 6000; if (rest && t - shown < 30) return; shown = t; frame(t); };
+  const loop = t => { if (document.hidden || scrollY >= allTop) { last = t; return; } const rest = near.on <= 0 && Math.abs(pos - cur) < .0005 && Math.abs(vel) < .001 && (cur < 4.3 || cur > 5.9) && t - t0 > 6000; if (rest && t - shown < 30) return; shown = t; frame(t); };
   // Everything goes to the graphics chip before the flight begins: a house or a sticker that arrives on the way costs a jerk.
   { const v = new THREE.Vector3(), eyes = []; for (let i = 0; i <= 140; i++) eyes.push(way.eye.getPoint(i / 140).clone()); for (let q = 0; q < t14.L; q += 80) if (q < 1700) eyes.push(t14.get(q, v).clone());
     for (const b of city.blocks) if (eyes.some(p => p.distanceTo(b.ball.center) - b.ball.radius < (small ? 620 : 900) + 40)) b.make(); }
@@ -499,6 +508,7 @@ async function start() {
   scene.traverse(o => { if (o.parent !== city) o.visible = true; }); renderer.render(scene, cam); for (const c of scene.children) c.visible = c === city;
   for (let i = 0; i < city.blocks.length; i += small ? 3 : 6) { const some = city.blocks.slice(i, i + (small ? 3 : 6)); for (const b of some) show(b, true); renderer.render(scene, cam); for (const b of some) show(b, false); await step(); }
   for (const [o, v, f] of seenBefore) { o.visible = v; o.frustumCulled = f; } W = 0; size(); t0 = last = performance.now(); cur = pos;
+  self.__f?.({frame, renderer, cam, near, cur: v => cur = v});
   renderer.setAnimationLoop(loop);
 }
 start().catch(err => console.error(err));
