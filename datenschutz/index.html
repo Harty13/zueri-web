@@ -43,7 +43,7 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <h2>Auf deinem Gerät</h2>
 <ul>
   <li>«Gmerkt» (gespeicherte Orte und Events), deine Einstellungen und die Stadtdaten werden nur lokal auf deinem iPhone gespeichert (auch für die Widgets). Löschst du die App, sind sie weg.</li>
-  <li>Distanzen, Gehminuten, «offen jetzt», Suche und Sortierung berechnet die App auf dem Gerät.</li>
+  <li>Distanzen, Gehminuten, «offen jetzt», Suche und Sortierung berechnet die App auf dem Gerät (Ausnahme: Wünsche in eigenen Worten, siehe unten).</li>
   <li>Deine Antworten beim ersten Start bleiben auf dem iPhone. Die App wählt damit aus, was sie dir zeigt. In die anonyme Statistik gehen nur die drei Angaben, die unten stehen.</li>
   <li>Erinnerungen (letzte Verbindung, gemerkte Anlässe, Wochenende, «Willkomme zrugg») plant das iPhone selbst. Mein Server erfährt nicht, was du gemerkt hast.</li>
 </ul>
@@ -71,6 +71,9 @@ E-Mail: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <h2>Mein Server</h2>
 <p>Die App lädt die Stadtdaten (Orte, Veranstaltungen, Wetter- und Wassertemperaturen, Tram-Fahrpläne) von meinem Server bei Supabase (Datenbank in Zürich). Die Anfragen enthalten die App-Version, bei manchen Dateien eine zufällige Installations-ID (nur zur Begrenzung der Anfragen, nicht mit deiner Person verknüpft) und – technisch bedingt – deine IP-Adresse, die der Hoster kurzzeitig in Server-Protokollen speichern kann. Wetterdaten stammen aus offenen Daten (u.&nbsp;a. MeteoSchweiz, Stadt Zürich); die App fragt keine Wetterdienste direkt an.</p>
+
+<h2>Wünsche in eigenen Worten</h2>
+<p>Schreibst du der App auf Hüt, worauf du Lust hast, und versteht sie den Satz nicht selbst, geht er an meinen Server in der Schweiz und von dort an Anthropic (Anthropic PBC, USA), dessen Sprachmodell ihn versteht. Hakst du nach («lieber drinne»), geht dein letzter Satz mit seiner Antwort noch einmal mit. Dein Standort, dein Name und was du gemerkt hast, gehen nicht mit. An meinen Server geht zusätzlich eine zufällige Installations-ID, nur zur Begrenzung der Anfragen; Anthropic erhält sie nicht. Schreib nichts hinein, was niemand lesen soll. Ich speichere und protokolliere den Satz nicht; nur die Antwort bleibt ohne den Satz im Arbeitsspeicher. Anthropic löscht ihn in der Regel innert 30 Tagen und behält ihn länger, wenn sein Missbrauchsschutz anschlägt oder das Gesetz es verlangt. Die Vorschläge sucht die App danach auf deinem iPhone. Siehe die <a href="https://www.anthropic.com/legal/privacy">Datenschutzerklärung von Anthropic</a>.</p>
 
 <h2>Adresssuche (Apple)</h2>
 <p>Suchst du nach einer Adresse, wird der eingegebene Text über Apple MapKit an Apple gesendet. Es gilt die <a href="https://www.apple.com/legal/privacy/">Datenschutzrichtlinie von Apple</a>. Öffnest du einen Ort in Apple Karten, Google Maps, SBB oder ZVV, gelten deren Bestimmungen.</p>
@@ -121,7 +124,7 @@ Email: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 <h2>On your device</h2>
 <ul>
   <li>“Gmerkt” (saved places and events), your settings and the city data are stored only on your iPhone (also for the widgets). Deleting the app removes them.</li>
-  <li>Distances, walking minutes, “open now”, search and sorting are computed on the device.</li>
+  <li>Distances, walking minutes, “open now”, search and sorting are computed on the device (exception: wishes in your own words, see below).</li>
   <li>Your answers at the first start stay on the iPhone. The app uses them to choose what to show you. Only the three details named below go into the anonymous statistics.</li>
   <li>Reminders (last connection, saved events, the weekend, “Willkomme zrugg”) are scheduled by the iPhone itself. My server does not learn what you saved.</li>
 </ul>
@@ -149,6 +152,9 @@ Email: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p>
 
 <h2>My server</h2>
 <p>The app downloads the city data (places, events, weather and water temperatures, tram timetables) from my server at Supabase (database in Zürich). Requests contain the app version, for some files a random installation ID (only for rate limiting, not linked to you) and – necessarily – your IP address, which the host may keep briefly in server logs. Weather data comes from open data (e.g. MeteoSwiss, City of Zürich); the app does not contact weather services directly.</p>
+
+<h2>Wishes in your own words</h2>
+<p>When you write on Hüt what you feel like doing and the app cannot read the sentence by itself, it goes to my server in Switzerland and from there to Anthropic (Anthropic PBC, USA), whose language model understands it. When you follow up (“rather indoors”), your last sentence and its answer are sent along again. Your location, your name and what you saved are not sent. My server also receives a random installation ID, only for rate limiting; Anthropic does not get it. Do not write anything nobody should read. I neither store nor log the sentence; only the answer, without the sentence, stays in memory. Anthropic usually deletes it within 30 days and keeps it longer if its abuse protection flags it or the law requires it. The app then looks for the suggestions on your iPhone. See <a href="https://www.anthropic.com/legal/privacy">Anthropic’s privacy policy</a>.</p>
 
 <h2>Address search (Apple)</h2>
 <p>When you search for an address, the text you type is sent to Apple via Apple MapKit. <a href="https://www.apple.com/legal/privacy/">Apple’s privacy policy</a> applies. If you open a place in Apple Maps, Google Maps, SBB or ZVV, their terms apply.</p>
