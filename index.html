@@ -27,7 +27,7 @@
 <link rel="preload" href="home/fonts/poster.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="home/shots/flug-handy.webp" as="image" media="(max-width:900px) and (orientation:portrait)">
 <link rel="stylesheet" href="home/base.css">
-<script>self.early={};for(const f of ["home/city.txt","home/geo.json"])(early[f]=fetch(f)).catch(()=>{})</script>
+<script>self.early={};for(const f of ["home/city.txt","home/geo.json","home/near.json"])(early[f]=fetch(f)).catch(()=>{})</script>
 <style>
 html{background:#3E9BEE}
 body{color:var(--papier)}
@@ -81,6 +81,10 @@ h2{font-size:clamp(60px,8.6vw,150px)}
 footer{background:var(--tinte);padding:44px var(--g) max(34px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:18px 34px;align-items:center;font-weight:600;font-size:16px}
 footer .mark{width:76px;margin-right:auto}
 footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
+main>section#near{min-height:380lvh}
+#near p b{font-weight:800}
+#near .hint{display:block}
+#locate{border:0;margin-top:22px;gap:10px;cursor:pointer;min-height:54px}#locate[hidden]{display:none}#locate:disabled{opacity:.6}#locate svg{width:20px;height:20px}
 @media (max-width:900px) and (orientation:portrait){
   /* A phone held upright: see beats() in the script. The picture behind is exactly the first picture of the flight. */
   #sky{background:#8FD8FF url(home/shots/flug-handy.webp) 50% 50%/auto 100%}
@@ -97,6 +101,8 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
   .pic .phone{height:min(100%,176vw);width:auto}
   #deck{height:min(86%,126vw);left:-3vw}
   #hint{inset:auto 0 max(18px,env(safe-area-inset-bottom));justify-content:center;font-size:15px;text-shadow:0 1px 10px rgba(22,45,136,.7)}#hint i{width:18px;height:28px;border-width:2px;border-radius:9px}#hint i::after{top:4px;height:6px}
+  main>section#near{min-height:440lvh}
+  #near .txt p{padding:14px 16px}#locate{width:100%;margin-top:12px;min-height:50px;font-size:17px}
   #end h2{font-size:min(27vw,16svh)}#end .last{padding-bottom:12svh}#end .gross{font-size:20px}
   #end .last{background:linear-gradient(0deg,rgba(74,38,104,.72),rgba(74,38,104,.45) 34%,rgba(74,38,104,0) 62%)}
   #all{padding:64px var(--g) 56px}#all h2{font-size:21vw;line-height:.86}
@@ -123,9 +129,9 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
   <section><div class="pin"><div class="txt"><h2>Hüt gseht jede Tag anders us.</h2>
     <p>S Wätter, s Zmittag und en Alass grad um d Egge. Was jetzt passt, staht zoberscht.</p></div>
     <div class="pic"><div class="phone"><img src="home/shots/huet-morge.webp" alt="Hüt i de App: 9 Zentimeter Schnee, schlittle am Üetliberg"></div></div></div></section>
-  <section><div class="pin"><div class="txt"><h2>De nächst Brunne isch 4 Minute wäg.</h2>
-    <p>Kafis, WC, Velopumpe, Ussichte: alles uf de Charte. De Kompass zeigt dir de Wäg.</p></div>
-    <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/kompass.webp" alt="Kompass i de App: 290 Meter zum Brunne uf em Lindenhof"></div></div></div></section>
+  <section id="near" data-hold="1.5"><div class="pin"><div class="txt"><h2>Wo bisch grad?</h2>
+    <p><span class="hint" id="say" role="status">Tipp irgendwo i d Stadt. Ich zeig dir s nöchste PubliBike, WC und Kafi, mit de Minute z Fuess.</span><button class="btn" id="locate" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.6l7.6 2.8L13.4 21z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Min Standort</button></p></div>
+    <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/nuetzlich.webp" alt="D Charte i de App: WC, Brunne, Velopumpe, Velo, Kafis und Lernplätz mit de Minute z Fuess"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>Tram, Velo oder z&nbsp;Fuess?</h2>
     <p>Säg, wo du ane wotsch. Du gsehsch uf ein Blick, was zerscht da isch.</p></div>
     <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/verbindig.webp" alt="Verbindig zum Irchelpark i de App"></div></div></div></section>
@@ -145,14 +151,14 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
       <li><img src="home/stickers/billet.svg" width="76" height="76" alt="" loading="lazy"><span><b>Aläss</b>Konzert, Theater, Partys und Märt.</span></li>
       <li><img src="home/stickers/sprungbrett.svg" width="76" height="76" alt="" loading="lazy"><span><b>Badi</b>Mit de Temperatur vo See und Limmat.</span></li>
       <li><img src="home/stickers/priisschild.svg" width="76" height="76" alt="" loading="lazy"><span><b>Vergünstigunge</b>Wo du mit Legi weniger zahlsch.</span></li>
-      <li><img src="home/stickers/velo.svg" width="76" height="76" alt="" loading="lazy"><span><b>Velo und Scooter</b>De nächst, wo grad frei isch.</span></li>
+      <li><img src="home/stickers/velo.svg" width="76" height="76" alt="" loading="lazy"><span><b>Velo und Scooter</b>De nöchst, wo grad frei isch.</span></li>
       <li><img src="home/stickers/brunne.svg" width="76" height="76" alt="" loading="lazy"><span><b>Brunne</b>Und WC und Velopumpe, wänn s pressiert.</span></li>
       <li><img src="home/stickers/alpesicht.svg" width="76" height="76" alt="" loading="lazy"><span><b>Ussichte</b>Vom Lindenhof bis uf de Üetliberg.</span></li>
       <li><img src="home/stickers/huus.svg" width="76" height="76" alt="" loading="lazy"><span><b>Letzti Verbindig</b>Mit Erinnerig, bevor s Tram fahrt.</span></li>
     </ul></div>
     <footer><svg class="mark" viewBox="0 -4 236 116" role="img" aria-label="züri"><path d="M14 46H58L14 98H58M86 46V72A24 24 0 0 0 134 72V46M162 98V70A24 24 0 0 1 186 46H192M216 46V98" fill="none" stroke="#F6F2E8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M105 15A11 11 0 1 1 83 15A11 11 0 1 1 105 15ZM137 15A11 11 0 1 1 115 15A11 11 0 1 1 137 15Z" fill="#F6F2E8"/><circle cx="216" cy="15" r="10" fill="#FF5B14"/></svg>
       <a href="/melde/">Alass melde</a><a href="/hilfe/">Hilfe</a><a href="/datenschutz/">Datenschutz</a><a href="/impressum/">Impressum</a>
-      <small>Gebäude: © swisstopo. Strasse, Tram und Gwässer: © OpenStreetMap-Mitwirkendi.</small></footer>
+      <small>Gebäude: © swisstopo. Strasse, Tram und Gwässer: © OpenStreetMap-Mitwirkendi. Velo und Scooter: sharedmobility.ch (BFE), Stand 28. Dezember 2026.</small></footer>
   </section>
 </main>
 
