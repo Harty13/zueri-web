@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>züri.app · Meld din Alass</title>
 <meta name="description" content="Du machsch öppis z Züri? Meld din Alass, ich bring en i d App.">
+<link rel="canonical" href="https://xn--zri-hoa.app/melde/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="züri.app">
+<meta property="og:url" content="https://xn--zri-hoa.app/melde/">
+<meta property="og:title" content="Meld din Alass">
+<meta property="og:description" content="Du machsch öppis z Züri? Meld din Alass, ich bring en i d App.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../app-icon.png">
 <style>
@@ -28,6 +34,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .row>div{min-width:0}
 input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance:none;min-height:48px}
 .row label{margin-top:20px}
+a{color:var(--link)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 button{margin-top:28px;width:100%;font:700 17px/1 -apple-system,sans-serif;color:#0E0E14;background:var(--pink);border:0;border-radius:999px;padding:16px}
 button:disabled{opacity:.5}
@@ -35,6 +42,7 @@ button:disabled{opacity:.5}
 .msg{margin-top:18px;font-weight:600}
 .msg.bad{color:var(--bad)}
 .done{display:none}
+.done h2:focus{outline:none}
 .done h2{font-family:Poster,sans-serif;font-weight:400;font-size:40px;margin:0 0 10px}
 </style>
 </head>
@@ -87,13 +95,14 @@ button:disabled{opacity:.5}
 
   <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
-  <button type="submit" id="send">Abschicke</button>
+  <noscript><p class="msg bad">Das Formular brucht JavaScript. Schriib mir susch: <a href="mailto:hoi@zueriapp.ch">hoi@zueriapp.ch</a></p></noscript>
+  <button type="submit" id="send" disabled>Abschicke</button>
   <p class="msg" id="msg" role="status"></p>
   <p class="note">Ich frög kein Name und kei E-Mail. D Meldig chunnt nur i d App, wänn ich sie agluegt han. Mit em Abschicke seisch du, dass ich d Angabe i de App zeige dörf. <a href="../datenschutz/">Datenschutz</a></p>
 </form>
 </section>
 <section class="done" id="done">
-<h2>Merci!</h2>
+<h2 tabindex="-1">Merci!</h2>
 <p>Dini Meldig isch acho. Ich lueg sie a und bring sie i d App, wänn alles passt.</p>
 <p><a href="./">Nomal öppis melde</a></p>
 </section>
@@ -107,9 +116,11 @@ button:disabled{opacity:.5}
   var form = document.getElementById("melde");
   var msg = document.getElementById("msg");
   var send = document.getElementById("send");
+  send.disabled = false;   // without this script the browser would put the whole message into the address
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     msg.className = "msg"; msg.textContent = "";
+    form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); });
     var body = {elapsed_ms: Date.now() - opened};
     Object.keys(FIELDS).concat(["website"]).forEach(function (k) { body[k] = form.elements[k].value; });
     send.disabled = true; send.textContent = "Schicke …";
@@ -119,12 +130,13 @@ button:disabled{opacity:.5}
         if (res.status === 201) {
           document.getElementById("form-part").style.display = "none";
           document.getElementById("done").style.display = "block";
+          document.querySelector("#done h2").focus();
           return;
         }
         msg.className = "msg bad";
         if (res.status === 400 && res.json.field) {
           msg.textContent = (FIELDS[res.json.field] || res.json.field) + ": " + res.json.error;
-          var el = form.elements[res.json.field]; if (el) el.focus();
+          var el = form.elements[res.json.field]; if (el) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "msg"); el.focus(); }
         } else if (res.status === 429) {
           msg.textContent = "Grad sind viel Meldige cho. Probier's i es paar Minute nomal.";
         } else {
@@ -132,7 +144,7 @@ button:disabled{opacity:.5}
         }
       })
       .catch(function () { msg.className = "msg bad"; msg.textContent = "Kei Verbindig. Probier's spöter nomal."; })
-      .then(function () { send.disabled = false; send.textContent = "Abschicke"; });
+      .then(function () { send.disabled = false; send.textContent = "Abschicke"; if (document.activeElement === document.body) send.focus({preventScroll: true}); });
   });
 })();
 </script>
