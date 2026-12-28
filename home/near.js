@@ -1,15 +1,14 @@
-// «Wo isch s nöchste …?»: the nearest things and the real way there on foot, reckoned in the page.
+// «Wo bisch grad?»: the nearest things and the real way there on foot, reckoned in the page.
 // home/near.json holds the city's footways (OpenStreetMap) and the places; nothing is asked from a server.
 export const KINDS = {
-  brunne: {say: "De nöchst", word: "Brunne", col: [0, .64, .93]},
-  wc: {say: "S nöchste", word: "WC", col: [.15, .15, .90]},
-  velo: {say: "S nöchste", word: "PubliBike", col: [0, .70, .49]},
-  trotti: {say: "De nöchst", word: "Scooter", art: "trottinett", col: [1, .36, .08]},
-  buecherstapel: {say: "De nöchst", word: "Lernplatz", col: [0, .44, .53]},
-  kafitasse: {say: "S nöchste", word: "Kafi", col: [1, .30, .69]},
-  gedeck: {say: "S nöchste", word: "Zmittag", col: [.95, .75, .05]},
-  velopumpe: {say: "Die nöchsti", word: "Velopumpi", col: [.08, .50, .86]},
-  alpesicht: {say: "Die nöchsti", word: "Ussicht", col: [.54, .09, .26]},
+  brunne: {word: "Brunne", col: [0, .64, .93]},
+  wc: {word: "WC", col: [.15, .15, .90]},
+  velo: {word: "PubliBike", col: [0, .70, .49]},
+  trotti: {word: "Scooter", art: "trottinett", col: [1, .36, .08]},
+  buecherstapel: {word: "Lernplatz", col: [0, .44, .53]},
+  kafitasse: {word: "Kafi", col: [1, .30, .69]},
+  gedeck: {word: "Günstigs Esse", col: [.95, .75, .05]},
+  velopumpe: {word: "Velopumpi", col: [.08, .50, .86]},
 };
 // The app's own pace: 5 km/h, rounded up.
 export const minutes = m => Math.max(1, Math.ceil(m / (5000 / 60)));
@@ -44,125 +43,105 @@ const smooth = x => x * x * (3 - 2 * x), clamp = (x, a = 0, b = 1) => Math.min(b
 const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 const hex = c => "#" + c.map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
 const image = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+// Degrees to metres from the model's middle (swisstopo's approximate formula, about 1 m).
+export function place(lat, lon) {
+  const p = (lat * 3600 - 169028.66) / 1e4, l = (lon * 3600 - 26782.5) / 1e4;
+  return [2600072.37 + 211455.93 * l - 10938.51 * l * p - .36 * l * p * p - 44.54 * l ** 3 - 2683300, 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3 - 1247500];
+}
+// The part of the city with footways and things in home/near.json.
+const X0 = -1950, X1 = 1350, Y0 = -1550, Y1 = 1700, CENTRAL = [240, 200], WALK = [CENTRAL, [470, -640], [-1080, 520]], ORDER = Object.keys(KINDS);
 
-// What stands in the city: you, the ways and the things at their ends. `look` is one of the three directions.
-export async function nearby({THREE, look, scene, track, route, at, unpack, load, canvas, section, upright}) {
-  const raw = await (await load("home/near.json")).json(), net = network(await unpack(raw.net), raw.places), names = Object.keys(KINDS);
-  const art = Object.fromEntries(await Promise.all(names.map(async k => [k, await image(`home/stickers/${KINDS[k].art ?? k}.svg`)])));
+// What stands in the city: you, the ways and the things at their ends.
+export async function nearby({THREE, scene, track, route, at, unpack, load, canvas, section, upright}) {
+  const raw = await (await load("home/near.json")).json(), net = network(await unpack(raw.net), raw.places);
+  const art = Object.fromEntries(await Promise.all(ORDER.map(async k => [k, await image(`home/stickers/${KINDS[k].art ?? k}.svg`)])));
   await document.fonts?.load("800 40px UI");
   const labels = new Map();
   // A sticker with its minutes on one picture.
-  function label(kind, min) {   // without minutes: the sticker alone
+  function label(kind, min) {
     const id = kind + min; if (labels.has(id)) return labels.get(id);
     const c = Object.assign(document.createElement("canvas"), {width: 256, height: 320}), x = c.getContext("2d");
     if (art[kind]) x.drawImage(art[kind], 20, 0, 216, 216);
-    if (min) { x.font = "800 46px UI,system-ui,sans-serif"; const t = `${min} Min`, w = x.measureText(t).width + 44;
-    x.fillStyle = "#F6F2E8"; x.beginPath(); x.roundRect(128 - w / 2 - 5, 215, w + 10, 76, 38); x.fill();
-    x.fillStyle = hex(KINDS[kind].col); x.beginPath(); x.roundRect(128 - w / 2, 220, w, 66, 33); x.fill();
-    x.fillStyle = kind === "gedeck" ? "#0E0E14" : "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, 128, 255); }
+    x.font = "800 46px UI,system-ui,sans-serif"; const t = `${min} Min`, w = x.measureText(t).width + 44;
+    const pill = (px, y, w, h) => { x.beginPath(); if (x.roundRect) x.roundRect(px, y, w, h, h / 2); else x.rect(px, y, w, h); x.fill(); };
+    x.fillStyle = "#F6F2E8"; pill(128 - w / 2 - 5, 215, w + 10, 76); x.fillStyle = hex(KINDS[kind].col); pill(128 - w / 2, 220, w, 66);
+    x.fillStyle = kind === "gedeck" ? "#0E0E14" : "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, 128, 255);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 4; labels.set(id, tex); return tex;
   }
-  const sprite = (map, ratio, order) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map, transparent: true, depthWrite: false, depthTest: false})); s.renderOrder = order; s.userData.ratio = ratio; s.visible = false; scene.add(s); return s; };
+  const sprite = (map, order) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map, transparent: true, depthWrite: false, depthTest: false})); s.renderOrder = order; s.center.set(.5, 0); s.visible = false; scene.add(s); return s; };
   const me = (() => { const c = Object.assign(document.createElement("canvas"), {width: 192, height: 240}), x = c.getContext("2d");
     x.fillStyle = "#0E0E14"; x.beginPath(); x.moveTo(52, 150); x.lineTo(96, 236); x.lineTo(140, 150); x.fill(); x.beginPath(); x.arc(96, 96, 92, 0, 7); x.fill();
     x.fillStyle = "#F6F2E8"; x.beginPath(); x.arc(96, 96, 78, 0, 7); x.fill(); x.strokeStyle = "#0E0E14"; x.lineWidth = 11; x.lineCap = "round";
     for (const e of [66, 126]) { x.beginPath(); x.arc(e, 82, 13, Math.PI, 0); x.stroke(); }
     x.beginPath(); x.moveTo(68, 108); x.arc(96, 108, 28, Math.PI, 0, true); x.stroke();
-    return sprite(new THREE.CanvasTexture(c), 1.25, 9); })();
-  me.material.map.colorSpace = THREE.NoColorSpace; me.center.set(.5, 0);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return sprite(t, 9); })();
 
-  let you = null, ways = [], old = [], pick = -1, now = 0, since = 0, taps = 0;
-  const cam = {x: 0, z: 0, d: 700, a: 0}, vel = {x: 0, z: 0, d: 0, a: 0}; let first = true, needle = 0, nv = 0;
-  function stand(px, py, kinds) {
+  let you = null, ways = [], old = [], now = 0, since = 0, chosen = false, spot = null, first = true;
+  const cam = {x: 0, z: 0, d: 700}, vel = {x: 0, z: 0, d: 0}, q = new THREE.Vector3(), f = new THREE.Vector3(), W = () => innerWidth, H = () => canvas.clientHeight;
+  function stand(px, py) {
     you = net.from(net.node(px, py)); you.h = at(you.x, you.y);
     old.push(...ways); for (const o of old) o.end ??= now;
-    ways = kinds.map((k, i) => { const r = you.near(k), P = r.way.length > 1 ? r.way : [[you.x, you.y], [you.x + 3, you.y + 3]], T = track(P, at), g = route(T, KINDS[k].col, look === "c" ? 6 : 7);
-      const e = P[P.length - 1], s = sprite(label(k, minutes(r.metres)), 1.25, 8); s.center.set(.5, 0); scene.add(g); g.visible = false;
-      return {...r, T, g, s, min: minutes(r.metres), full: label(k, minutes(r.metres)), bare: label(k, 0), x: e[0], y: e[1], h: at(e[0], e[1]), wait: i * .09, k: 0, v: 0, b: 0}; });
+    ways = ORDER.map((k, i) => { const r = you.near(k), P = r.way.length > 1 ? r.way : [[you.x, you.y], [you.x + 3, you.y + 3]], T = track(P, at), g = route(T, KINDS[k].col, 6);
+      const e = P[P.length - 1], s = sprite(label(k, minutes(r.metres)), 8.5); scene.add(g); g.visible = false;
+      return {...r, T, g, s, x: e[0], y: e[1], h: at(e[0], e[1]), wait: .15 + i * .09, k: 0, v: 0}; });
     since = now;
   }
   const drop = w => { scene.remove(w.g, w.s); w.g.children[0].geometry.dispose(); w.g.children.forEach(m => m.material.dispose()); w.s.material.dispose(); };
-  const CENTRAL = [240, 200], WALK = [CENTRAL, [470, -640], [-1080, 520]];
-  const q = new THREE.Vector3(), W = () => innerWidth, H = () => canvas.clientHeight;
-  const ui = Object.fromEntries([...section.querySelectorAll("[data-n]")].map(e => [e.dataset.n, e]));
-  const write = (el, t) => { if (el && el.textContent !== t) { el.textContent = t; return true; } };
-  const pop = el => { if (el && !matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{transform: "translateY(.5em) rotate(4deg)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 320, easing: "cubic-bezier(.2,1.5,.4,1)"}); };
-  const far = m => m === 1 ? "1 Minute" : `${m} Minute`;
-  const order = look === "c" ? ["brunne", "wc", "velo", "trotti", "buecherstapel", "kafitasse", "gedeck", "velopumpe"] : ["brunne", "wc", "velo", "trotti", "buecherstapel", "kafitasse", ...(look === "b" ? ["velopumpe", "alpesicht"] : ["gedeck"])];
-  function choose(i) {
-    if (i === pick && ways[i]) return; pick = i; const w = ways[i], K = KINDS[w.kind]; w.from = now;
-    write(ui.say, K.say); if (write(ui.word, K.word)) pop(ui.word); write(ui.min, look === "b" ? `${w.min} Min` : far(w.min)); write(ui.name, w.name);
-    section.style.setProperty("--k", hex(K.col)); section.style.setProperty("--on", w.kind === "gedeck" ? "#0E0E14" : "#fff");
-    ui.row?.querySelectorAll("i").forEach((e, j) => e.classList.toggle("on", j === i));
-  }
-  if (ui.row) ui.row.innerHTML = order.map(k => `<i><img src="home/stickers/${KINDS[k].art ?? k}.svg" alt=""></i>`).join("");
-  stand(...CENTRAL, order); if (look !== "c") choose(0);
+  stand(...CENTRAL);
 
-  const spring = (k, to, dt, w) => { const x = cam[k] - to, j = vel[k] + w * x, f = Math.exp(-w * dt); cam[k] = to + (x + j * dt) * f; vel[k] = (vel[k] - w * j * dt) * f; };
-  const api = {on: 0, gone: 0,
+  // «Min Standort»: asked for only on a tap, used only here in the page.
+  const btn = section.querySelector("#locate"), say = section.querySelector("#say"), tell = t => { say.textContent = t; };
+  if (btn && navigator.geolocation) { btn.hidden = false; btn.addEventListener("click", () => {
+    btn.disabled = true; tell("Ich lueg, wo du bisch …");
+    navigator.geolocation.getCurrentPosition(p => { btn.disabled = false; const [x, y] = place(p.coords.latitude, p.coords.longitude);
+      if (x < X0 - 150 || x > X1 + 150 || y < Y0 - 150 || y > Y1 + 150) return tell("Du bisch grad nöd i dem Teil vo de Stadt. Tipp eifach i d Stadt.");
+      chosen = true; stand(x, y); tell("Da bisch du. Das isch alles i de Nöchi."); },
+    e => { btn.disabled = false; tell(e.code === 1 ? "De Standort isch uus. Tipp eifach i d Stadt." : "Ich find dich grad nöd. Tipp eifach i d Stadt."); }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}); }); }
+
+  const spring = (k, to, dt) => { const w = 2.8, x = cam[k] - to, j = vel[k] + w * x, f = Math.exp(-w * dt); cam[k] = to + (x + j * dt) * f; vel[k] = (vel[k] - w * j * dt) * f; };
+  const api = {on: 0, shift: [0, 0],
     // k: how far through the still part of the section, 0 to 1. w: how much of the picture is ours.
     camera(k, w, t, dt, e, ang, fov, calm) {
-      if (look === "b") api.size();
-      api.on = w; now = t; if (w <= 0) { if (api.lit) document.body.classList.toggle("gelb", api.lit = false); if (ui.dial) ui.dial.style.visibility = "hidden"; first = true; taps = 0; me.visible = false; for (const o of [...ways, ...old]) o.g.visible = o.s.visible = false; return; }
-      if (look === "c") { if (!taps) { const s = WALK[Math.min(2, Math.floor(k * 3))]; if (api.spot !== s) { api.spot = s; stand(...s, order); } } }
-      else choose(clamp(Math.floor(k * order.length), 0, order.length - 1));
-      // Where to look: all ways together, or you and the chosen thing.
-      const set = look === "c" ? ways : [ways[pick]]; let x0 = you.x, x1 = x0, y0 = you.y, y1 = y0;
-      if (look !== "b") for (const o of set) for (const p of o.way) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-      const tall = upright(), hv = Math.tan(fov * Math.PI / 360), hh = hv * W() / H();
-      let tx = (x0 + x1) / 2, tz = -(y0 + y1) / 2, d, a, tilt;
-      if (look === "b") { const o = ways[pick], r = Math.max(110, ...o.way.map(p => Math.hypot(p[0] - you.x, p[1] - you.y))) + 40, R = api.R / (H() / 2) * hv; d = r / (R * .80); a = Math.atan2(o.x - you.x, o.y - you.y); tilt = 1.36; }
-      else { const rx = (x1 - x0) / 2 + 60, ry = (y1 - y0) / 2 + 60, r = Math.hypot(rx, ry); d = Math.max(tall ? 300 : 260, tall ? Math.max(rx / (hh * .78), ry / (hv * (look === "c" ? .52 : .40))) : r / (hv * (look === "c" ? .74 : .62)));
-        a = look === "a" ? Math.sin(pick * 2.1) * .35 : .12; tilt = look === "c" ? .98 : .80; }
-      d = Math.min(d, 2300);
-      if (first || calm) { Object.assign(cam, {x: tx, z: tz, d, a}); Object.assign(vel, {x: 0, z: 0, d: 0, a: 0}); first = false; }
-      a = cam.a + turn(a - cam.a); const sp = look === "b" ? 4 : 2.8; spring("x", tx, dt, sp); spring("z", tz, dt, sp); spring("d", d, dt, sp); spring("a", a, dt, look === "b" ? 3 : 2.4);
-      const cy = at(cam.x, -cam.z), dd = cam.d, ex = cam.x - Math.sin(cam.a) * Math.cos(tilt) * dd, ez = cam.z + Math.cos(cam.a) * Math.cos(tilt) * dd, ey = cy + Math.sin(tilt) * dd;
-      // The things sit where the text is not.
-      const [sx, sy] = look === "b" ? [(api.cx / W()) * 2 - 1, 1 - api.cy / H() * 2] : tall ? [0, look === "c" ? -.20 : -.36] : [-.42, -.04];
-      let ya = cam.a; const pi = -tilt; api.shift = [sx * w, sy * w];
-      while (ya - ang.x > Math.PI) ya -= 2 * Math.PI; while (ya - ang.x < -Math.PI) ya += 2 * Math.PI;
-      e.x += (ex - e.x) * w; e.y += (ey - e.y) * w; e.z += (ez - e.z) * w; ang.x += (ya - ang.x) * w; ang.y += (pi - ang.y) * w;
+      api.on = w; now = t; if (w <= 0) { first = true; me.visible = false; for (const o of [...ways, ...old]) o.g.visible = o.s.visible = false; return; }
+      // Until someone says where they are, the figure moves on with the scrolling.
+      if (!chosen) { const s = WALK[Math.min(2, Math.floor(k * 3))]; if (spot !== s) { spot = s; stand(...s); } }
+      let x0 = you.x, x1 = x0, y0 = you.y, y1 = y0;
+      for (const o of ways) for (const p of o.way) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      const tall = upright(), hv = Math.tan(fov * Math.PI / 360), hh = hv * W() / H(), rx = (x1 - x0) / 2 + 60, ry = (y1 - y0) / 2 + 60, tilt = .98, a = .12;
+      const to = {x: (x0 + x1) / 2, z: -(y0 + y1) / 2, d: Math.min(2300, tall ? Math.max(300, rx / (hh * .78), ry / (hv * .48)) : Math.max(260, Math.hypot(rx, ry) / (hv * .74)))};
+      if (first || calm) { Object.assign(cam, to); Object.assign(vel, {x: 0, z: 0, d: 0}); first = false; } else for (const c in to) spring(c, to[c], dt);
+      const flat = Math.cos(tilt) * cam.d, ya = ang.x + turn(a - ang.x);
+      e.x += (cam.x - Math.sin(a) * flat - e.x) * w; e.y += (at(cam.x, -cam.z) + Math.sin(tilt) * cam.d - e.y) * w; e.z += (cam.z + Math.cos(a) * flat - e.z) * w; ang.x += (ya - ang.x) * w; ang.y += (-tilt - ang.y) * w;
+      api.shift = tall ? [0, -.14 * w] : [-.42 * w, -.04 * w];   // the things sit where the text is not
     },
     draw(c, dt, calm) {
-      const w = api.on; if (w <= 0) return; const px = 2 * Math.tan(c.fov * Math.PI / 360) / H(), size = (s, want) => { const d = q.copy(s.position).sub(c.position).dot(api.f ??= new THREE.Vector3()); s.scale.set(want * d * px, want * d * px * s.userData.ratio, 1); };
-      c.getWorldDirection(api.f ??= new THREE.Vector3());
-      const show = up(w, .55, .95), tall = upright(), big = tall ? 74 : 104;
-      me.visible = show > .01 && look !== "b"; me.position.set(you.x, you.h + 5, -you.y); size(me, (tall ? 40 : 54) * show); me.position.y += calm ? 0 : Math.abs(Math.sin(now * 2.2)) * 3 * (look === "c" ? 1 : 0);
-      ways.forEach((o, i) => {
-        const chosen = look === "c" || i === pick, t0 = Math.max(0, now - (look === "c" ? since : o.from ?? 0) - (look === "c" ? o.wait + .15 : .05)), grow = calm ? 1 : smooth(clamp(t0 / (look === "c" ? .8 : .95)));
-        o.b += ((chosen ? 1 : 0) - o.b) * (calm ? 1 : 1 - Math.exp(-dt * 9)); const u = o.g.u; u.uA.value = -99; u.uB.value = o.T.L * (chosen ? grow : 1) + 1; u.uO.value = o.b * show; o.g.visible = o.b * show > .02;
-        const want = (chosen ? up(grow, .8, 1) : look === "a" ? 0 : .52) * show; o.v += (want - o.k) * 130 * dt; o.v *= Math.exp(-dt * 13); o.k = calm ? want : clamp(o.k + o.v * dt, 0, 1.4);
-        o.s.visible = o.k > .02; o.s.position.set(o.x, o.h + 8, -o.y); size(o.s, big * o.k * (look === "a" ? 1.35 : 1)); o.s.renderOrder = chosen ? 8.5 : 8; o.s.material.map = chosen ? o.full : o.bare;
-      });
-      for (let i = old.length - 1; i >= 0; i--) { const o = old[i], f = 1 - clamp((now - o.end) / .28); if (f <= 0) { drop(o); old.splice(i, 1); continue; } o.g.u.uO.value = f * show; o.g.visible = true; size(o.s, big * o.k * f); }
-      if (look === "b") api.dial(c, dt, show, calm);
-      else api.spread(c);
+      const w = api.on; if (w <= 0) return; const px = 2 * Math.tan(c.fov * Math.PI / 360) / H(), show = up(w, .55, .95), tall = upright(), big = tall ? 74 : 104; c.getWorldDirection(f);
+      const size = (s, want) => { const d = q.copy(s.position).sub(c.position).dot(f) * px * want; s.scale.set(d, d * 1.25, 1); };
+      me.visible = show > .01; me.position.set(you.x, you.h + 5, -you.y); size(me, (tall ? 40 : 54) * show); if (!calm) me.position.y += Math.abs(Math.sin(now * 2.2)) * 3;
+      for (const o of ways) { const grow = calm ? 1 : smooth(clamp((now - since - o.wait) / .8)), u = o.g.u, want = up(grow, .8, 1) * show;
+        u.uA.value = -99; u.uB.value = o.T.L * grow + 1; u.uO.value = show; o.g.visible = show > .02;
+        o.v += (want - o.k) * 130 * dt; o.v *= Math.exp(-dt * 13); o.k = calm ? want : clamp(o.k + o.v * dt, 0, 1.4);
+        o.s.visible = o.k > .02; o.s.position.set(o.x, o.h + 8, -o.y); size(o.s, big * o.k); }
+      for (let i = old.length - 1; i >= 0; i--) { const o = old[i], l = 1 - clamp((now - o.end) / .28); if (l <= 0) { drop(o); old.splice(i, 1); continue; } o.g.u.uO.value = l * show; o.g.visible = true; size(o.s, big * o.k * l); }
+      spread(c, big);
     },
-    // Stickers that would lie on each other step aside, as on the Charte.
-    spread(c) {
-      const L = ways.filter(o => o.s.visible).map(o => { const v = q.copy(o.s.position).project(c); return {o, x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * H()}; }), gap = upright() ? 68 : 110;
-      const v = q.copy(me.position).project(c), F = {x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * H()}, P = L.map(l => ({x: l.x, y: l.y}));
-      for (let n = 0; n < 14; n++) for (let i = 0; i < P.length; i++) { for (let j = 0; j <= i; j++) { const b = j === i ? F : P[j], dx = P[i].x - b.x || .1 * (i + 1), dy = (P[i].y - b.y) * .85 || .1, d = Math.hypot(dx, dy); if (d < gap) { const m = (gap - d) / d * (j === i ? .6 : .5); P[i].x += dx * m; P[i].y += dy * m; if (j !== i) { b.x -= dx * m; b.y -= dy * m; } } }
-        P[i].x = clamp(P[i].x, gap * .6, W() - gap * .6); }
-      L.forEach((l, i) => { const o = l.o; o.dx = (o.dx ?? 0) + (P[i].x - l.x - (o.dx ?? 0)) * .2; o.dy = (o.dy ?? 0) + (P[i].y - l.y - (o.dy ?? 0)) * .2;
-        const s = o.s, k = s.scale.x / (upright() ? 74 : 104) / Math.max(.01, o.k); s.center.set(.5 - o.dx * k / Math.max(1, s.scale.x), o.dy * k / Math.max(1, s.scale.y)); });
-    },
-    // The compass: a hole in the yellow, closing around you like an iris.
-    size() { const w = W(), h = section.firstElementChild.clientHeight; upright() ? (api.R = Math.min(w * .43, h * .222), api.cx = w / 2, api.cy = h * .516) : (api.R = Math.min(h * .38, w * .165), api.cx = w * .245, api.cy = h * .5); },
-    dial(c, dt, show, calm) {
-      const shut = upright() ? 1 - up(api.gone, .14, .42) : 1 - up(api.gone, 0, .22), lit = show > .6; if (lit !== api.lit) document.body.classList.toggle("gelb", api.lit = lit);
-      const D = api.R / 100, far = Math.hypot(W(), H()) / api.R; ui.dial.style.visibility = "inherit"; ui.dial.style.transform = `translate3d(${api.cx}px,${api.cy}px,0) scale(${(D * (.55 + .45 * shut) * (1 + (1 - show) * far)).toFixed(4)})`; ui.needle.style.opacity = ui.ring.style.opacity = ui.face.style.opacity = (up(show, .55, .95) * shut).toFixed(3); ui.dial.firstElementChild.style.backgroundColor = `rgba(255,225,26,${(1 - shut).toFixed(3)})`;
-      const o = ways[pick], heading = cam.a; let ahead = o.T.get(Math.min(30, o.T.L), new THREE.Vector3()), a = turn(Math.atan2(ahead.x - you.x, -ahead.z - you.y) - heading);
-      const x = turn(a - needle); nv += x * 120 * dt; nv *= Math.exp(-dt * 9); needle = calm ? a : needle + nv * dt;
-      ui.needle.style.transform = `rotate(${needle}rad)`; ui.ring.style.transform = `rotate(${-heading}rad)`;
-    },
+    // A tap on a sticker says what it is, a tap on the city puts you there.
     tap(x, y, c) {
-      if (api.on < .9 || look === "b") return null; const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(x / W() * 2 - 1, 1 - y / H() * 2), c);
+      if (api.on < .9) return null; const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(x / W() * 2 - 1, 1 - y / H() * 2), c);
       const hit = r.intersectObjects(ways.filter(o => o.k > .5).map(o => o.s))[0], o = hit && ways.find(o => o.s === hit.object); if (o) { o.v += 9; return {s: o.s, text: KINDS[o.kind].word + (o.name ? " · " + o.name.replace(/ - Zürich$/, "") : "")}; }
-      if (look !== "c") return null; const d = r.ray.direction, p = r.ray.origin; if (d.y > -.05) return null;
-      let g = you.h; for (let i = 0; i < 4; i++) { const t = (g + 6 - p.y) / d.y; q.copy(p).addScaledVector(d, t); g = at(q.x, -q.z); }
-      taps++; stand(clamp(q.x, -1950, 1350), clamp(-q.z, -1550, 1700), order); return true;
+      const d = r.ray.direction, p = r.ray.origin; if (d.y > -.05) return null;
+      let g = you.h; for (let i = 0; i < 4; i++) { q.copy(p).addScaledVector(d, (g + 6 - p.y) / d.y); g = at(q.x, -q.z); }
+      chosen = true; stand(clamp(q.x, X0, X1), clamp(-q.z, Y0, Y1)); return {};
     }};
+  // Stickers that would lie on each other step aside, as on the Charte.
+  function spread(c, big) {
+    const on = (p, o) => { const v = q.copy(p).project(c); return {o, x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * H()}; }, L = ways.filter(o => o.s.visible).map(o => on(o.s.position, o)), F = on(me.position), P = L.map(l => ({x: l.x, y: l.y})), gap = upright() ? 68 : 110;
+    for (let n = 0; n < 14; n++) for (let i = 0; i < P.length; i++) {
+      for (let j = 0; j <= i; j++) { const own = j === i, b = own ? F : P[j], dx = P[i].x - b.x || .1 * (i + 1), dy = (P[i].y - b.y) * .85 || .1, d = Math.hypot(dx, dy); if (d >= gap) continue;
+        const m = (gap - d) / d * (own ? .6 : .5); P[i].x += dx * m; P[i].y += dy * m; if (!own) { b.x -= dx * m; b.y -= dy * m; } }
+      P[i].x = clamp(P[i].x, gap * .6, upright() ? W() - gap * .6 : W() * .41); }
+    L.forEach(({o, x, y}, i) => { o.dx = (o.dx ?? 0) + (P[i].x - x - (o.dx ?? 0)) * .2; o.dy = (o.dy ?? 0) + (P[i].y - y - (o.dy ?? 0)) * .2;
+      const s = o.s, px = big * Math.max(.01, o.k); s.center.set(.5 - o.dx / px, o.dy / (px * 1.25)); });
+  }
   return api;
 }

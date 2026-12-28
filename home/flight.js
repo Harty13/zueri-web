@@ -335,8 +335,8 @@ document.documentElement.classList.add("fly");
 const parts = secs.map((s, i) => { const day = clamp(-STOPS[i][6]);   // each text has its own fixed shade, painted once
   s.style.setProperty("--sa", (.46 + day * .28).toFixed(2)); s.style.setProperty("--shade", `${Math.round(20 + day * 2)},${Math.round(9 + day * 36)},${Math.round(41 + day * 95)}`);
   return {s, pin: s.firstElementChild, txt: s.querySelector(".txt"), head: s.querySelector("h1,.txt h2"), note: s.querySelector(".txt p"), pic: s.querySelector(".pic"), top: 0, len: 1}; });
-// The section «Wo isch s nöchste …?» stands still for a while: `hold` is that stretch, and its text waits at 0.
-const NI = secs.findIndex(s => s.id === "near"), look = secs[NI].dataset.look;
+// The section «Wo bisch grad?» stands still for a while: `hold` is that stretch, and its text waits at 0.
+const NI = secs.findIndex(s => s.id === "near");
 const prog = (o, y) => { const p = y - o.top, base = o.len - o.hold; return p < 0 ? p / base : p < o.hold ? 0 : (p - o.hold) / base; };
 let pos = 0, vh = 1, allTop = 1e9, ys = scrollY, yv = 0, pinH = 1, upright = null, ticking = 0, textAt = 0;
 const put = (el, k, v) => { let m = was.get(el); if (!m) was.set(el, m = {}); if (m[k] !== v) { m[k] = v; el.style[k] = v; } };
@@ -422,7 +422,8 @@ async function start() {
   const boat = boats(geo.water), snow = flakes(), beam = beams(gr.at);
   await breathe(); const city = cityMeshes(buf); await breathe();
   scene.add(gr.mesh, city, rails(T), fleet, trees(geo.trees, gr.at), boat, clockFaces(), r10, r14, beam, snow);
-  const near = await nearby({THREE, look, scene, track, route, at: gr.at, unpack, load, canvas, section: secs[NI], upright: () => upright});
+  const near = await nearby({THREE, scene, track, route, at: gr.at, unpack, load, canvas, section: secs[NI], upright: () => upright})
+    .catch(err => (console.error(err), {on: 0, shift: [0, 0], camera() {}, draw() {}, tap: () => null}));   // without its data the flight goes on
   const tex = await Promise.all(STICKERS.map(s => sticker(s[0])));
   const stk = STICKERS.map(([, x, n], i) => { const m = new THREE.SpriteMaterial({map: tex[i], transparent: true, depthWrite: false, alphaTest: .02}), s = new THREE.Sprite(m);
     s.position.set(x, gr.at(x, n), -n); s.userData = {y: gr.at(x, n) + 46 + (i * 37 % 23), k: 0, v: 0, r: (i * 53 % 17 - 8) / 45}; s.renderOrder = 7; s.scale.setScalar(.001); scene.add(s); return s; });
@@ -465,7 +466,7 @@ async function start() {
     // A phone sees less to the sides: from the last stop turn a little towards the sun.
     // Its text is on top, so the place of interest moves into the lower half.
     if (W < H && !upright) { ang.x -= up(cur, 6.3, 7) * .22; ang.y += .13 * up(cur, .5, 1) * (1 - up(cur, 6.2, 6.8)); }
-    const wn = up(cur, 1.52, 1.97) * (1 - up(cur, 2.15, 2.62)); near.camera(clamp((ys - parts[NI].top) / parts[NI].hold), wn, now / 1000, dt, e, ang, cam.fov, calm); near.gone = prog(parts[NI], ys);
+    const wn = up(cur, 1.52, 1.97) * (1 - up(cur, 2.15, 2.62)); near.camera(clamp((ys - parts[NI].top) / parts[NI].hold), wn, now / 1000, dt, e, ang, cam.fov, calm);
     if (wn > 0) cam.setViewOffset(W, H, -near.shift[0] * W / 2, near.shift[1] * H / 2, W, H); else if (cam.view?.enabled) cam.clearViewOffset();
     l.set(e.x + Math.sin(ang.x) * Math.cos(ang.y) * 400, e.y + Math.sin(ang.y) * 400, e.z - Math.cos(ang.x) * Math.cos(ang.y) * 400);
     // What the app does in each section happens in the city.
@@ -493,7 +494,7 @@ async function start() {
   addEventListener("click", ev => { const n = ev.target.closest("a,button,.phone,#deck,#all,footer") ? null : near.tap(ev.clientX, ev.clientY, cam);
     if (n) { held = n.s ?? null; tip.className = held ? "on" : ""; if (held) { tip.textContent = n.text; clearTimeout(off2); off2 = setTimeout(() => { held = null; tip.className = ""; }, 2200); } return; }
     const s = pick(ev); if (!s) { held = null; tip.className = ""; return; } held = s; s.userData.v += 11; tip.textContent = NAMES[STICKERS[stk.indexOf(s)][0]]; tip.className = "on"; clearTimeout(off2); off2 = setTimeout(() => { held = null; tip.className = ""; }, 2200); });
-  if (matchMedia("(hover:hover)").matches) addEventListener("pointermove", ev => { document.documentElement.style.cursor = near.on > .9 && look === "c" && !ev.target.closest("a,button,.phone") || pick(ev) ? "pointer" : ""; });
+  if (matchMedia("(hover:hover)").matches) addEventListener("pointermove", ev => { document.documentElement.style.cursor = near.on > .9 && !ev.target.closest("a,button,.phone") || pick(ev) ? "pointer" : ""; });
   tag = () => { if (!held) return; q.copy(held.position); q.y += held.scale.y * .56; q.project(cam); tip.style.transform = `translate(${clamp((q.x + 1) / 2 * W, 90, W - 90)}px,${(1 - q.y) / 2 * H}px) translate(-50%,-100%) rotate(-2deg)`; };
   // Nothing to draw once the yellow part covers the screen.
   // At rest 30 pictures a second are enough, but never while the camera moves.
@@ -508,7 +509,6 @@ async function start() {
   scene.traverse(o => { if (o.parent !== city) o.visible = true; }); renderer.render(scene, cam); for (const c of scene.children) c.visible = c === city;
   for (let i = 0; i < city.blocks.length; i += small ? 3 : 6) { const some = city.blocks.slice(i, i + (small ? 3 : 6)); for (const b of some) show(b, true); renderer.render(scene, cam); for (const b of some) show(b, false); await step(); }
   for (const [o, v, f] of seenBefore) { o.visible = v; o.frustumCulled = f; } W = 0; size(); t0 = last = performance.now(); cur = pos;
-  self.__f?.({frame, renderer, cam, near, cur: v => cur = v});
   renderer.setAnimationLoop(loop);
 }
 start().catch(err => console.error(err));

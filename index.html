@@ -81,6 +81,10 @@ h2{font-size:clamp(60px,8.6vw,150px)}
 footer{background:var(--tinte);padding:44px var(--g) max(34px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:18px 34px;align-items:center;font-weight:600;font-size:16px}
 footer .mark{width:76px;margin-right:auto}
 footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
+main>section#near{min-height:380lvh}
+#near p b{font-weight:800}
+#near .hint{display:block}
+#locate{border:0;margin-top:22px;gap:10px;cursor:pointer;min-height:54px}#locate[hidden]{display:none}#locate:disabled{opacity:.6}#locate svg{width:20px;height:20px}
 @media (max-width:900px) and (orientation:portrait){
   /* A phone held upright: see beats() in the script. The picture behind is exactly the first picture of the flight. */
   #sky{background:#8FD8FF url(home/shots/flug-handy.webp) 50% 50%/auto 100%}
@@ -97,6 +101,8 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
   .pic .phone{height:min(100%,176vw);width:auto}
   #deck{height:min(86%,126vw);left:-3vw}
   #hint{inset:auto 0 max(18px,env(safe-area-inset-bottom));justify-content:center;font-size:15px;text-shadow:0 1px 10px rgba(22,45,136,.7)}#hint i{width:18px;height:28px;border-width:2px;border-radius:9px}#hint i::after{top:4px;height:6px}
+  main>section#near{min-height:440lvh}
+  #near .txt p{padding:14px 16px}#locate{width:100%;margin-top:12px;min-height:50px;font-size:17px}
   #end h2{font-size:min(27vw,16svh)}#end .last{padding-bottom:12svh}#end .gross{font-size:20px}
   #end .last{background:linear-gradient(0deg,rgba(74,38,104,.72),rgba(74,38,104,.45) 34%,rgba(74,38,104,0) 62%)}
   #all{padding:64px var(--g) 56px}#all h2{font-size:21vw;line-height:.86}
@@ -105,37 +111,6 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
 }
 @media (min-aspect-ratio:1/1){main>section:nth-child(odd):not(#start):not(#end) .pin{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}main>section:nth-child(odd):not(#start):not(#end) .txt{order:2}main>section:nth-child(odd):not(#start) .pin::before{transform:scaleX(-1)}}
 @media (max-height:520px){.pin{padding-top:58px}.pic .phone{height:78svh}#deck{height:70svh}h1{font-size:19vh}h2{font-size:17vh}.txt p{font-size:16px}}
-.gelb nav .mark path:first-child{stroke:var(--tinte)}.gelb nav .mark path:nth-child(2){fill:var(--tinte)}.gelb nav .bald{background:var(--tinte);color:var(--papier)}
-main>section#near{min-height:380lvh}
-#near .row{display:flex;gap:8px;margin-top:26px}
-#near .row i{width:52px;height:52px;border-radius:15px;padding:5px;background:#ffffff38;transition:background .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
-#near .row i.on{background:var(--papier);transform:translateY(-7px) scale(1.14)}
-#near [data-n=word]{display:inline-block}
-#near[data-look=a] h2{line-height:1}
-#near[data-look=a] h2 b{font-weight:400;background:var(--k);color:var(--on);padding:.02em .14em .08em;margin:0 -.04em;border-radius:.12em;text-shadow:none;transition:background .2s}
-#near[data-look=a] h2 span{white-space:nowrap}
-#near[data-look=b] .pin{color:var(--tinte)}
-#near[data-look=b] .pin::before{display:none}
-#near[data-look=b] .txt{text-shadow:none;position:relative}
-#dial{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
-#dial .hole{position:absolute;left:-100px;top:-100px;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 2400px var(--gelb)}
-#dial svg{position:absolute;left:-116px;top:-116px;width:232px;height:232px;overflow:visible}
-#near[data-look=b] strong{display:block;font:400 clamp(110px,15vw,250px)/.86 Poster,sans-serif;letter-spacing:-.02em;margin-top:.12em}
-#near[data-look=b] h2 [data-n=say]{display:block;font:800 clamp(20px,2vw,30px)/1.1 UI,sans-serif;letter-spacing:0;margin-bottom:.2em}
-#near[data-look=b] .row i{background:#0e0e1414}#near[data-look=b] .row i.on{background:var(--papier)}
-#near[data-look=c] p b{font-weight:800}
-@media (max-width:900px) and (orientation:portrait){
-  main>section#near{min-height:440lvh}
-  #near .row{position:absolute;left:0;right:0;bottom:0;justify-content:space-between;gap:4px;margin:0;will-change:transform,opacity}
-  #near .row i{width:42px;height:42px;border-radius:13px;padding:4px;background:#f6f2e8a8}
-  #near[data-look=a] h2{font-size:min(19vw,10.6svh);line-height:.98}
-  #near[data-look=a] p{display:none}
-  #near[data-look=b] .txt{position:absolute}
-  #near[data-look=b] h2{font-size:min(24vw,12svh)}
-  #near[data-look=b] .note{padding-bottom:60px}
-  #near[data-look=b] strong{font-size:min(30vw,15svh)}
-  #near[data-look=b] .note p{display:none}
-}
 </style>
 </head>
 <body>
@@ -154,8 +129,8 @@ main>section#near{min-height:380lvh}
   <section><div class="pin"><div class="txt"><h2>Hüt gseht jede Tag anders us.</h2>
     <p>S Wätter, s Zmittag und en Alass grad um d Egge. Was jetzt passt, staht zoberscht.</p></div>
     <div class="pic"><div class="phone"><img src="home/shots/huet-morge.webp" alt="Hüt i de App: 9 Zentimeter Schnee, schlittle am Üetliberg"></div></div></div></section>
-  <section id="near" data-look="c" data-hold="1.5"><div class="pin"><div class="txt"><h2>Wo bisch grad?</h2>
-    <p><b>Tipp irgendwo i d Stadt.</b> Ich zeig dir s nöchste PubliBike, WC und Kafi, mit de Minute z Fuess.</p></div>
+  <section id="near" data-hold="1.5"><div class="pin"><div class="txt"><h2>Wo bisch grad?</h2>
+    <p><span class="hint" id="say" role="status">Tipp irgendwo i d Stadt. Ich zeig dir s nöchste PubliBike, WC und Kafi, mit de Minute z Fuess.</span><button class="btn" id="locate" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.6l7.6 2.8L13.4 21z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Min Standort</button></p></div>
     <div class="pic"><div class="phone"><img decoding="async" fetchpriority="low" src="home/shots/nuetzlich.webp" alt="D Charte i de App: WC, Brunne, Velopumpe, Velo, Kafis und Lernplätz mit de Minute z Fuess"></div></div></div></section>
   <section><div class="pin"><div class="txt"><h2>Tram, Velo oder z&nbsp;Fuess?</h2>
     <p>Säg, wo du ane wotsch. Du gsehsch uf ein Blick, was zerscht da isch.</p></div>
