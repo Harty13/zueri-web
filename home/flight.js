@@ -337,6 +337,18 @@ const parts = secs.map((s, i) => { const day = clamp(-STOPS[i][6]);   // each te
   return {s, pin: s.firstElementChild, txt: s.querySelector(".txt"), head: s.querySelector("h1,.txt h2"), note: s.querySelector(".txt p"), pic: s.querySelector(".pic"), top: 0, len: 1}; });
 // The section «Wo bisch grad?» stands still for a while: `hold` is that stretch, and its text waits at 0.
 const NI = secs.findIndex(s => s.id === "near");
+// The texts are fixed and hidden while their section is away, and what is hidden does not exist for a screen reader.
+// So each section also holds its words in the page itself, there where its text is on show.
+parts.forEach((o, i) => { if (!i || i === parts.length - 1) return;
+  const say = Object.assign(document.createElement("div"), {className: "sr twin"}), pic = o.pic.querySelector("img[alt]:not([alt=''])");
+  say.append(o.head.cloneNode(true)); o.head.setAttribute("aria-hidden", "true");
+  if (i !== NI) { say.append(o.note.cloneNode(true)); o.note.setAttribute("aria-hidden", "true"); }   // this note answers and has the button: it stays
+  if (pic) { const p = document.createElement("span"); p.setAttribute("role", "img"); p.setAttribute("aria-label", pic.alt); say.append(p); }
+  o.pic.setAttribute("aria-hidden", "true"); o.s.prepend(say); });
+// With the Tab key «Min Standort» can be reached from anywhere, and the page flies there.
+const locate = document.getElementById("locate");
+addEventListener("keydown", ev => { if (ev.key === "Tab") document.documentElement.classList.add("keys"); });
+locate.addEventListener("focus", () => { const o = parts[NI], y = scrollY - o.top; if (y < 0 || y > o.hold) scrollTo(0, o.top + o.hold * .2); });
 const prog = (o, y) => { const p = y - o.top, base = o.len - o.hold; return p < 0 ? p / base : p < o.hold ? 0 : (p - o.hold) / base; };
 let pos = 0, vh = 1, allTop = 1e9, ys = scrollY, yv = 0, pinH = 1, upright = null, ticking = 0, textAt = 0;
 const put = (el, k, v) => { let m = was.get(el); if (!m) was.set(el, m = {}); if (m[k] !== v) { m[k] = v; el.style[k] = v; } };
@@ -358,7 +370,7 @@ function place(y) {
 function beats(y) {
   for (let i = 0; i < parts.length - 1; i++) {
     const o = parts[i], p = prog(o, y), a = i ? Math.min(clamp((p + .27) / .16), clamp((1.12 - p) / .10)) : clamp((.80 - p) / .22), on = a > 0;
-    put(o.pin, "visibility", on ? "visible" : "hidden"); if (!on) continue; put(o.pin, "opacity", a.toFixed(3));
+    put(o.pin, "visibility", on ? "visible" : "hidden"); if (i === NI) put(o.pin, "pointerEvents", on ? "" : "none"); if (!on) { if (i === NI) put(o.pin, "opacity", "0"); continue; } put(o.pin, "opacity", a.toFixed(3));
     const come = i ? 1 - smooth(clamp((p + .27) / .34)) : 0, go = i ? smooth(clamp((p - .20) / .24)) : smooth(clamp((p - .10) / .66));
     put(o.head, "transform", `translate3d(0,${(come * 70 - go * pinH * .34).toFixed(2)}px,0)`); put(o.head, "opacity", (1 - go).toFixed(3));
     put(o.note, "transform", `translate3d(0,${(come * 130 + go * pinH * .22).toFixed(2)}px,0)`); put(o.note, "opacity", (1 - go).toFixed(3));
@@ -374,7 +386,7 @@ function text(y) {
   if (upright) return beats(y);
   for (let i = 0; i < parts.length - 1; i++) {
     const o = parts[i], p = prog(o, y), a = Math.min(i ? clamp((p + .52) / .30) : 1, clamp((1.36 - p) / .26)), on = a > 0, m = clamp(p, -.6, 1.4) - .5;
-    put(o.pin, "visibility", on ? "visible" : "hidden"); if (!on) continue;
+    put(o.pin, "visibility", on ? "visible" : "hidden"); if (i === NI) put(o.pin, "pointerEvents", on ? "" : "none"); if (!on) { if (i === NI) put(o.pin, "opacity", "0"); continue; }
     // The whole overlay is placed here, in the same picture as the city: the browser's own scrolling runs on
     // another clock, and the two together make text and phone tremble.
     put(o.pin, "opacity", a.toFixed(3)); put(o.pin, "transform", `translate3d(0,${(y < o.top ? o.top - y : Math.min(0, o.top + o.len - y)).toFixed(2)}px,0)`); put(o.txt, "transform", `translate3d(0,${(m * -46).toFixed(2)}px,0)`);

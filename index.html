@@ -15,6 +15,7 @@
 <meta property="og:image" content="https://xn--zri-hoa.app/home/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="züri.app: Was lauft hüt in Züri?">
 <meta property="og:locale" content="de_CH">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -25,6 +26,7 @@
 <link rel="modulepreload" href="./home/lib/three.module.min.js">
 <link rel="modulepreload" href="./home/lib/three.core.min.js">
 <link rel="preload" href="home/fonts/poster.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="home/fonts/ui6.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="home/shots/flug-handy.webp" as="image" media="(max-width:900px) and (orientation:portrait)">
 <link rel="stylesheet" href="home/base.css">
 <script>self.early={};for(const f of ["home/city.txt","home/geo.json","home/near.json"])(early[f]=fetch(f)).catch(()=>{})</script>
@@ -84,7 +86,8 @@ footer small{flex-basis:100%;font-size:13px;color:#F6F2E8a8;font-weight:500}
 main>section#near{min-height:380lvh}
 #near p b{font-weight:800}
 #near .hint{display:block}
-#locate{border:0;margin-top:22px;gap:10px;cursor:pointer;min-height:54px}#locate[hidden]{display:none}#locate:disabled{opacity:.6}#locate svg{width:20px;height:20px}
+.twin{top:60lvh}.keys #locate{visibility:visible}
+#locate{border:0;margin-top:22px;gap:10px;cursor:pointer;min-height:54px}#locate[hidden]{display:none}#locate[aria-disabled]{opacity:.6}#locate svg{width:20px;height:20px}
 @media (max-width:900px) and (orientation:portrait){
   /* A phone held upright: see beats() in the script. The picture behind is exactly the first picture of the flight. */
   #sky{background:#8FD8FF url(home/shots/flug-handy.webp) 50% 50%/auto 100%}
@@ -112,6 +115,9 @@ main>section#near{min-height:380lvh}
 @media (min-aspect-ratio:1/1){main>section:nth-child(odd):not(#start):not(#end) .pin{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}main>section:nth-child(odd):not(#start):not(#end) .txt{order:2}main>section:nth-child(odd):not(#start) .pin::before{transform:scaleX(-1)}}
 @media (max-height:520px){.pin{padding-top:58px}.pic .phone{height:78svh}#deck{height:70svh}h1{font-size:19vh}h2{font-size:17vh}.txt p{font-size:16px}}
 </style>
+<noscript><style>@media (max-width:900px) and (orientation:portrait){/* without the flight the phones would lie on the words */
+main>section{min-height:0!important}#start{min-height:100svh!important}main>section:not(#start):not(#end) .pin{position:relative;height:auto;padding-bottom:56px}
+main>section:not(#start) .txt{position:static;padding:84px var(--g) 28px;display:grid;gap:22px}main>section:not(#start) .pic{position:static}.pic .phone{height:auto;width:min(72vw,340px)}#lang .pic{display:none}}</style></noscript>
 </head>
 <body>
 <div id="sky"></div>

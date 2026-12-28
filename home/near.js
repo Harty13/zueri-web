@@ -90,13 +90,15 @@ export async function nearby({THREE, scene, track, route, at, unpack, load, canv
   stand(...CENTRAL);
 
   // «Min Standort»: asked for only on a tap, used only here in the page.
+  // The button looks busy but is never switched off: that would throw out the keyboard, and a question that the
+  // browser closed without an answer would leave it dead. A second tap asks again.
   const btn = section.querySelector("#locate"), say = section.querySelector("#say"), tell = t => { say.textContent = t; };
   if (btn && navigator.geolocation) { btn.hidden = false; btn.addEventListener("click", () => {
-    btn.disabled = true; tell("Ich lueg, wo du bisch …");
-    navigator.geolocation.getCurrentPosition(p => { btn.disabled = false; const [x, y] = place(p.coords.latitude, p.coords.longitude);
+    btn.setAttribute("aria-disabled", "true"); tell("Ich lueg, wo du bisch …");
+    navigator.geolocation.getCurrentPosition(p => { btn.removeAttribute("aria-disabled"); const [x, y] = place(p.coords.latitude, p.coords.longitude);
       if (x < X0 - 150 || x > X1 + 150 || y < Y0 - 150 || y > Y1 + 150) return tell("Du bisch grad nöd i dem Teil vo de Stadt. Tipp eifach i d Stadt.");
       chosen = true; stand(x, y); tell("Da bisch du. Das isch alles i de Nöchi."); },
-    e => { btn.disabled = false; tell(e.code === 1 ? "De Standort isch uus. Tipp eifach i d Stadt." : "Ich find dich grad nöd. Tipp eifach i d Stadt."); }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}); }); }
+    e => { btn.removeAttribute("aria-disabled"); tell(e.code === 1 ? "De Standort isch uus. Tipp eifach i d Stadt." : "Ich find dich grad nöd. Tipp eifach i d Stadt."); }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}); }); }
 
   const spring = (k, to, dt) => { const w = 2.8, x = cam[k] - to, j = vel[k] + w * x, f = Math.exp(-w * dt); cam[k] = to + (x + j * dt) * f; vel[k] = (vel[k] - w * j * dt) * f; };
   const api = {on: 0, shift: [0, 0],
